@@ -147,7 +147,7 @@
 
 <script>
 "use strict";
-const APP_VERSION = '1.1.2';
+const APP_VERSION = '1.1.3';
 /* ============ Data og lagring ============ */
 let data = { sager: [] };
 let view = { name: 'home', sagId: null };
@@ -1733,19 +1733,87 @@ function renderHome() {
   sagListe(list, `<div class="empty">Ingen aktive sager.<br>Tryk på <b>Ny sag</b> for at starte.</div>`, 'home');
   $('#main').insertAdjacentHTML('beforeend', `<div class="muted" style="text-align:center;font-size:12px;margin-top:24px">Version ${APP_VERSION}</div>`);
   $('#fabWrap').innerHTML = `<button class="btn fab" id="newSag">+ Ny sag</button>`;
-  $('#newSag').onclick = async () => {
-    // sagsnummer og levering skal udfyldes – dialogen kommer igen med det, der allerede er skrevet
-    let r = ['', '', ''];
-    for (;;) {
-      r = await formDialog('Ny sag', [['Sagsnummer', r[0], 'Fx 2026-114', 'numeric'], ['Kunde / beskrivelse (valgfri)', r[1], 'Fx Jensen'], ['Hvor skal det leveres?', r[2], 'Skriv adressen', 'lev']], 'Opret');
-      if (!r) return;
-      if (r[0] && r[2]) break;
-      toast(!r[0] ? 'Skriv et sagsnummer' : 'Skriv hvor det skal leveres');
-    }
-    const s = { id: uid(), nr: r[0], navn: r[1], lev: r[2], oprettet: Date.now(), updated: Date.now(), adresser: [], pos: [] };
-    data.sager.push(s); save(); view = { name: 'sag', sagId: s.id, from: 'home' }; render();
-    addAdresse(s);
+  $('#newSag').onclick = () => vaelgJcfSag();
+}
+
+// ---- Sager fra JCF Timer (samme Home Assistant, samme bruger) ----
+const jcfKey = s => String(s || '').replace(/\s+/g, '').toLowerCase();
+const jcfGemt = () => { try { return JSON.parse(localStorage.getItem('opm_jcf') || '[]'); } catch (e) { return []; } };
+async function hentJcfSager() {
+  // Henter brugerens åbne sager fra JCF Timer. Uden net bruges den sidst hentede liste.
+  try {
+    const t = await getToken();
+    if (!t) return { liste: jcfGemt(), fejl: 'login' };
+    const r = await fetch('/api/timeregistrering/sync', { headers: { Authorization: 'Bearer ' + t } });
+    if (r.status === 404) return { liste: [], fejl: 'mangler' };
+    if (!r.ok) throw new Error(r.status);
+    const j = await r.json();
+    const liste = (j.poster || []).filter(p => p && p.kind === 'sag' && !p.deleted && !p.arkiveret && p.nr)
+      .map(p => ({ nr: String(p.nr).trim(), adresse: p.adresse || '', bf: p.bf || '', overskrift: p.overskrift || '', oprettet: p.oprettet || p.updated || 0 }))
+      .sort((a, b) => b.oprettet - a.oprettet);
+    try { localStorage.setItem('opm_jcf', JSON.stringify(liste)); } catch (e) {}
+    return { liste };
+  } catch (e) { return { liste: jcfGemt(), fejl: 'net' }; }
+}
+async function vaelgJcfSag() {
+  const bg = document.createElement('div'); bg.className = 'sheet-bg'; bg.style.zIndex = 60;
+  bg.innerHTML = `<div class="sheet"><h2>Ny sag – vælg fra JCF Timer</h2>
+    <input type="text" id="jq" placeholder="Søg sagsnummer, adresse, boligforening" style="margin:6px 0 10px">
+    <div id="jList"><div class="empty">Henter sager fra JCF Timer…</div></div>
+    <button class="btn sec" id="jManuel" style="margin-top:12px">Opret uden JCF Timer (skriv selv)</button>
+    <button class="btn" id="jLuk" style="margin-top:8px">Luk</button></div>`;
+  document.body.appendChild(bg);
+  const close = () => bg.remove();
+  bg.onclick = e => { if (e.target === bg) close(); };
+  bg.querySelector('#jLuk').onclick = close;
+  bg.querySelector('#jManuel').onclick = () => { close(); nySag(); };
+  const res = HA ? await hentJcfSager() : { liste: [], fejl: 'off' };
+  const findes = {};
+  for (const s of liveSager()) findes[jcfKey(s.nr)] = s;
+  const tekst = r => [r.bf, r.overskrift].filter(Boolean).join(' – ');
+  const draw = q => {
+    q = (q || '').toLowerCase();
+    const f = res.liste.filter(r => !q || [r.nr, r.adresse, r.bf, r.overskrift].join(' ').toLowerCase().includes(q));
+    const box = bg.querySelector('#jList');
+    const note = res.fejl === 'net' ? `<div class="warn">Kunne ikke hente fra JCF Timer lige nu – viser den sidst hentede liste.</div>`
+      : res.fejl === 'login' ? `<div class="warn">Log ind i Home Assistant for at se sagerne fra JCF Timer.</div>`
+      : res.fejl === 'mangler' ? `<div class="warn">JCF Timer er ikke installeret i Home Assistant.</div>`
+      : res.fejl === 'off' ? `<div class="warn">Sager fra JCF Timer kan kun hentes, når appen bruges via Home Assistant.</div>` : '';
+    box.innerHTML = note + (f.length ? f.map((r, i) => {
+      const har = findes[jcfKey(r.nr)];
+      return `<div class="card clickable" data-j="${res.liste.indexOf(r)}" style="margin:6px 0">
+        <div class="title">Sag ${esc(r.nr)}${har ? ` <span style="font-weight:400;color:var(--blue);font-size:13px">· findes allerede${har.arkiveret ? ' (arkiv)' : ''}</span>` : ''}</div>
+        <div class="muted">${esc(r.adresse || 'Ingen adresse')}</div>
+        ${tekst(r) ? `<div class="muted" style="font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(tekst(r))}</div>` : ''}</div>`;
+    }).join('') : `<div class="empty">${res.liste.length ? `Ingen sager matcher "${esc(q)}".` : 'Ingen åbne sager i JCF Timer.'}</div>`);
+    box.querySelectorAll('[data-j]').forEach(el => el.onclick = () => {
+      const r = res.liste[+el.dataset.j], har = findes[jcfKey(r.nr)];
+      close();
+      if (har) { toast(`Sag ${r.nr} findes allerede – den åbnes`); view = { name: 'sag', sagId: har.id, from: har.arkiveret ? 'arkiv' : 'home' }; render(); return; }
+      nySag({ nr: r.nr, navn: tekst(r), adresse: r.adresse });
+    });
   };
+  const jq = bg.querySelector('#jq'); jq.oninput = () => draw(jq.value.trim());
+  draw('');
+}
+async function nySag(fra) {
+  // sagsnummer og levering skal udfyldes – dialogen kommer igen med det, der allerede er skrevet
+  let r = [fra ? fra.nr : '', fra ? fra.navn : '', ''];
+  for (;;) {
+    r = await formDialog(fra ? `Ny sag ${fra.nr}` : 'Ny sag', [['Sagsnummer', r[0], 'Fx 2026-114', 'numeric'], ['Kunde / beskrivelse (valgfri)', r[1], 'Fx Jensen'], ['Hvor skal det leveres?', r[2], 'Skriv adressen', 'lev']], 'Opret');
+    if (!r) return;
+    if (r[0] && r[2]) break;
+    toast(!r[0] ? 'Skriv et sagsnummer' : 'Skriv hvor det skal leveres');
+  }
+  const s = { id: uid(), nr: r[0], navn: r[1], lev: r[2], oprettet: Date.now(), updated: Date.now(), adresser: [], pos: [] };
+  data.sager.push(s);
+  if (fra && fra.adresse) {
+    // adressen fra JCF Timer bliver sagens første adresse
+    const a = { id: uid(), adresse: fra.adresse, pos: [] };
+    s.adresser.push(a); save(); view = { name: 'adr', sagId: s.id, adrId: a.id, from: 'home' }; render(); return;
+  }
+  save(); view = { name: 'sag', sagId: s.id, from: 'home' }; render();
+  addAdresse(s);
 }
 
 function renderArkiv() {

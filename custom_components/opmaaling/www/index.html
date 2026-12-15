@@ -135,21 +135,23 @@
   .syncbar.busy { background: #eef1f5; color: #4b5563; }
   .syncbar.offline { background: #eef1f5; color: #4b5563; }
   .syncbar.login, .syncbar.error { background: #fff7e0; color: #6b5300; border: 1px solid #f1d27a; font-weight: 600; }
-  .tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
-  .tool { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 14px; text-align: left; color: var(--text); font: inherit; cursor: pointer; }
-  .tool svg { width: 40px; height: 40px; color: var(--navy); display: block; }
-  .tool b { display: block; margin-top: 10px; font-size: 16px; }
-  .tool span { color: var(--muted); font-size: 13.5px; }
+  .tools { display: grid; gap: 10px; }
+  .tool { display: flex; align-items: center; gap: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; text-align: left; color: var(--text); font: inherit; cursor: pointer; width: 100%; }
   .tool:active { background: #eef3f9; }
+  .tool-ic { width: 54px; height: 54px; border-radius: 12px; background: #e6eef8; color: var(--blue-d); display: flex; align-items: center; justify-content: center; flex: none; }
+  .tool-ic svg { width: 34px; height: 34px; }
+  .tool-t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .tool-t b { font-size: 16.5px; }
+  .tool-t span { color: var(--muted); font-size: 13.5px; line-height: 1.3; margin-top: 1px; }
+  .tool-t em { font-style: normal; color: var(--blue-d); font-size: 13px; font-weight: 600; margin-top: 4px; }
+  .tool-go { color: #a3acb9; font-size: 24px; flex: none; }
   .pk-mat { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--line); }
   .pk-mat:last-child { border: 0; }
   .pk-step { display: flex; align-items: center; gap: 8px; }
   .pk-step button { width: 38px; height: 38px; border-radius: 9px; border: 1px solid #cfd5dd; background: #fff; font-size: 20px; color: var(--text); }
   .pk-step b { min-width: 24px; text-align: center; }
-  .pk-measure { display: grid; grid-template-columns: 110px 1fr; gap: 12px; margin: 6px 0 10px; }
-  .pk-measure svg { width: 110px; height: auto; background: #fafbfc; border: 1px solid var(--line); border-radius: 8px; }
-  .pk-mf { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
-  .pk-mf b { width: 28px; flex: none; }
+  .pk-measure { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 12px; margin: 10px 0; }
+  .pk-measure svg { width: 128px; height: auto; background: #fff; border: 1px solid var(--line); border-radius: 8px; }
   .pk-types { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
   .pk-type { border: 2px solid var(--line); border-radius: 10px; background: #fff; padding: 6px; font-size: 12.5px; color: var(--text); }
   .pk-type img { width: 100%; height: 88px; object-fit: contain; display: block; }
@@ -162,6 +164,33 @@
   .pk-pers { display: grid; grid-template-columns: minmax(0, 1fr) 34px; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); align-items: center; }
   .pk-pers input[type=email] { grid-column: 1 / -1; grid-row: 2; }
   .pk-x { width: 34px; height: 34px; border-radius: 8px; border: 1px solid #cfd5dd; background: #fff; color: var(--red); font-size: 18px; }
+  .pk-f { display: block; font-size: 13.5px; color: var(--muted); margin: 10px 0 4px; }
+  .pk-f small, .pk-mf small { font-size: 12px; color: var(--muted); }
+  .pk-f input { margin-top: 4px; }
+  .pk-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+  .pk-grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+  .pk-grid2 .check.small { margin-top: 0; }
+  .pk-hint { font-size: 13.5px; color: var(--muted); margin-top: 6px; }
+  .pk-person span { display: flex; flex-direction: column; line-height: 1.25; }
+  .pk-person small { color: var(--muted); font-size: 12.5px; }
+  .pk-unit { position: relative; }
+  .pk-unit input { padding-right: 44px; }
+  .pk-unit span { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 14px; pointer-events: none; }
+  .pk-frow { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+  .pk-frow:last-child { border-bottom: 0; }
+  .pk-frow > span { font-size: 15.5px; }
+  .pk-frow.sub { padding-left: 14px; background: linear-gradient(90deg, #dbe5f2 3px, transparent 3px); }
+  .pk-frow.sub > span { color: var(--muted); font-size: 14.5px; }
+  .pk-seg { flex: none; min-width: 150px; }
+  .pk-seg button { padding: 7px 12px; }
+  .pk-mfs { min-width: 0; }
+  .pk-mf { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
+  .pk-mf b { width: 26px; flex: none; padding-top: 11px; font-size: 15px; }
+  .pk-mf small { display: block; margin: 2px 0 0 2px; }
+  .pk-note { font-size: 13px; color: var(--muted); background: #f4f6f9; border-radius: 8px; padding: 8px 10px; }
+  .pk-addph { width: 76px; height: 76px; border-radius: 8px; border: 1.5px dashed #b7c1cf; display: flex; align-items: center; justify-content: center; color: var(--blue); font-size: 30px; cursor: pointer; }
+  .pk-badge { flex: none; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 99px; background: #eef0f3; color: #4b5563; }
+  .pk-badge.ok { background: #e3f3ea; color: var(--green); }
 </style>
 </head>
 <body>
@@ -174,7 +203,7 @@
 
 <script>
 "use strict";
-const APP_VERSION = '1.3.1';
+const APP_VERSION = '1.4.0';
 /* ============ Data og lagring ============ */
 let data = { sager: [], paskvil: [] };
 let view = { name: 'tools', sagId: null };
@@ -2838,11 +2867,13 @@ async function sharePDF(s, only, navn) {
 function renderTools() {
   $('#hdr').innerHTML = `<img src="icon-180.png" alt="" style="width:30px;height:30px;border-radius:7px;flex:none"><h1>Værktøjskassen</h1>`;
   const nV = liveSager().filter(s => !s.arkiveret).length, nP = livePask().length;
+  const tool = (id, ikon, navn, txt, status) => `<button class="tool" id="${id}"><div class="tool-ic">${ikon}</div>
+    <div class="tool-t"><b>${navn}</b><span>${txt}</span><em>${status}</em></div><div class="tool-go">›</div></button>`;
+  const icVin = '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="10" y="7" width="28" height="34" rx="1.5" fill="none" stroke="currentColor" stroke-width="3.2"/><path d="M24 7v34M10 24h28" stroke="currentColor" stroke-width="3.2"/></svg>';
+  const icPask = '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="21" y="4" width="5" height="40" rx="1" fill="none" stroke="currentColor" stroke-width="3"/><path d="M21 12h-4M21 37h-4" stroke="currentColor" stroke-width="3"/><ellipse cx="13.5" cy="12" rx="3.6" ry="2.6" fill="none" stroke="currentColor" stroke-width="2.6"/><ellipse cx="13.5" cy="37" rx="3.6" ry="2.6" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M26 18h6l4 8-3 6h-7" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>';
   $('#main').innerHTML = syncBarHTML() + `<div class="tools">
-    <button class="tool" id="tVin"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="9" y="6" width="30" height="36" rx="2" fill="none" stroke="currentColor" stroke-width="3"/><path d="M24 6v36M9 24h30" stroke="currentColor" stroke-width="3"/></svg>
-      <b>Vinduesopmåling</b><span>${nV} aktiv${nV === 1 ? '' : 'e'} sag${nV === 1 ? '' : 'er'}</span></button>
-    <button class="tool" id="tPask"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="21" y="3" width="6" height="42" rx="1" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="15" cy="12" r="3.5" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="15" cy="38" r="3.5" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M27 19h7l3 6-3 6h-7" fill="none" stroke="currentColor" stroke-width="3"/></svg>
-      <b>Paskvil-opmåling</b><span>${nP} opmåling${nP === 1 ? '' : 'er'}</span></button>
+    ${tool('tVin', icVin, 'Vinduesopmåling', 'Vinduer, døre og glas med skitse og PDF', `${nV} aktiv${nV === 1 ? '' : 'e'} sag${nV === 1 ? '' : 'er'}`)}
+    ${tool('tPask', icPask, 'Paskvil-opmåling', 'Bestilling af paskvil til terrassedør og vinduer', `${nP} opmåling${nP === 1 ? '' : 'er'}`)}
   </div><div class="muted" style="text-align:center;font-size:12px;margin-top:24px">Version ${APP_VERSION}</div>`;
   $('#fabWrap').innerHTML = '';
   $('#tVin').onclick = () => { view = { name: 'home' }; render(); };
@@ -2929,8 +2960,9 @@ function renderPaskListe() {
     const f = list.filter(P => !q || [P.kunde, P.sagNr, P.ordre, P.tlf].join(' ').toLowerCase().includes(q.toLowerCase()));
     $('#pkList').innerHTML = f.length ? f.map(P => `<div class="card clickable row" data-id="${esc(P.id)}"><div class="grow">
       <div class="title">${esc(pkTitel(P))}</div>
-      <div class="muted" style="font-size:14px">${[P.sagNr ? 'Sag ' + P.sagNr : '', P.ordre ? 'Ordre ' + P.ordre : '', P.m && P.m.A ? 'A = ' + P.m.A + ' mm' : '', pkN(P) + ' kolve'].filter(Boolean).map(esc).join(' · ')}</div>
-      <div class="muted" style="font-size:12.5px">${P.sendt ? 'PDF lavet ' + fmtDato(P.sendt) : 'Oprettet ' + fmtDato(P.oprettet)}</div></div></div>`).join('')
+      <div class="muted" style="font-size:14px">${[P.sagNr ? 'Sag ' + P.sagNr : '', P.ordre ? 'Ordre ' + P.ordre : '', pkN(P) + ' kolve'].filter(Boolean).map(esc).join(' · ')}</div>
+      <div class="muted" style="font-size:12.5px;margin-top:2px">${(levListe().find(l => l.id === P.levId) || {}).navn ? esc(levListe().find(l => l.id === P.levId).navn) + ' · ' : ''}${P.sendt ? 'PDF lavet ' + fmtDato(P.sendt) : 'Oprettet ' + fmtDato(P.oprettet)}</div></div>
+      <span class="pk-badge${P.sendt ? ' ok' : ''}">${P.sendt ? 'Sendt' : 'Kladde'}</span></div>`).join('')
       : `<div class="empty">${list.length ? `Ingen matcher "${esc(q)}".` : 'Ingen paskvil-opmålinger endnu.<br>Tryk på <b>Ny paskvil-opmåling</b> for at starte.'}</div>`;
     $('#pkList').querySelectorAll('[data-id]').forEach(el => el.onclick = () => { view = { name: 'paskEdit', pId: el.dataset.id }; render(); });
   };
@@ -2945,63 +2977,65 @@ function renderPaskEdit() {
   const P = livePask().find(x => x.id === view.pId);
   if (!P) { view = { name: 'pask' }; return render(); }
   const ret = () => { P.updated = Date.now(); save(); };
+  const rerender = () => { const y = scrollY; renderPaskEdit(); scrollTo(0, y); };
   $('#hdr').innerHTML = `<button id="back">‹ Liste</button><h1>${esc(pkTitel(P))}</h1><button id="more">•••</button>`;
   $('#back').onclick = () => { view = { name: 'pask' }; render(); };
   $('#more').onclick = () => menuSheet('Paskvil-opmåling', [
     [() => { view = { name: 'paskLev', from: { name: 'paskEdit', pId: P.id } }; render(); }, 'Leverandører'],
     [async () => { if (await dialog({ text: 'Slet denne paskvil-opmåling?', ok: 'Slet', danger: true })) { P.deleted = true; ret(); view = { name: 'pask' }; render(); toast('Slettet'); } }, 'Slet opmåling'],
   ]);
-  const chips = (g, vals) => `<div class="chips" data-g="${g}">${vals.map(v => `<button class="chip${(g === 'kolver' ? String(pkN(P)) === v : P[g] === v) ? ' on' : ''}" data-v="${esc(v)}">${esc(v)}</button>`).join('')}</div>`;
-  const andet = (id, lbl, show) => show ? `<div class="pk-sub"><div class="lbl" style="margin-top:6px">${lbl}</div><input type="text" inputmode="numeric" data-f="${id}" value="${esc(P[id])}"></div>` : '';
+  const isOn = (g, v) => g === 'kolver' ? String(pkN(P)) === v : P[g] === v;
+  const chips = (g, vals) => `<div class="chips" data-g="${g}">${vals.map(v => `<button class="chip${isOn(g, v) ? ' on' : ''}" data-v="${esc(v)}">${esc(v)}</button>`).join('')}</div>`;
+  const seg = (g, vals) => `<div class="seg small pk-seg" data-g="${g}">${vals.map(v => `<button class="${isOn(g, v) ? 'on' : ''}" data-v="${esc(v)}">${esc(v)}</button>`).join('')}</div>`;
+  const frow = (lbl, g, vals, sub) => `<div class="pk-frow${sub ? ' sub' : ''}"><span>${lbl}</span>${seg(g, vals)}</div>`;
+  const unit = (attr, val, u, ph) => `<div class="pk-unit"><input type="text" inputmode="numeric" ${attr} value="${esc(val || '')}" placeholder="${esc(ph || '')}"><span>${u}</span></div>`;
   const levs = levListe().filter(l => l.navn), valgtLev = levs.find(l => l.id === P.levId);
-  $('#main').innerHTML = `
-  <div class="card"><div class="lbl">Send til leverandør</div>
-    ${levs.length ? `<div class="chips" id="pkLevChips">${levs.map(l => `<button class="chip${l.id === P.levId ? ' on' : ''}" data-lev="${esc(l.id)}">${esc(l.navn)}</button>`).join('')}</div>
-      ${valgtLev ? ((valgtLev.personer || []).filter(p => p.navn || p.email).map(p => `<label class="check small"><input type="checkbox" data-til="${esc(p.id)}" ${(P.til || []).includes(p.id) ? 'checked' : ''}> ${esc(p.navn || p.email)}${p.email ? ` <span class="muted" style="font-size:13px">${esc(p.email)}</span>` : ''}</label>`).join('') || '<div class="muted" style="font-size:14px">Ingen personer hos leverandøren endnu.</div>') : '<div class="muted" style="font-size:13.5px">Ingen valgt – så vælger du selv modtager, når du sender.</div>'}`
-      : `<div class="muted" style="font-size:14px;margin-top:6px">Opret leverandører under ••• → Leverandører.</div>`}</div>
+  const { til } = pkModtagere(P);
+  $('#main').innerHTML = syncBarHTML() + `
   <div class="card"><div class="lbl">Sag og kunde</div>
-    <button class="btn sec small" id="pkSag" style="margin:8px 0">${P.sagNr ? 'Sag ' + esc(P.sagNr) + ' – skift' : 'Vælg sag fra JCF Timer'}</button>
-    <div class="lbl" style="margin-top:6px">Kunde</div><input type="text" data-f="kunde" value="${esc(P.kunde)}">
-    <div class="row" style="gap:8px;margin-top:8px"><div class="grow"><div class="lbl">Tlf.</div><input type="text" inputmode="tel" data-f="tlf" value="${esc(P.tlf)}"></div>
-      <div class="grow"><div class="lbl">Ordre nr.</div><input type="text" data-f="ordre" value="${esc(P.ordre)}"></div></div></div>
-  <div class="card"><div class="lbl">Antal</div>
-    <input type="text" inputmode="numeric" data-f="antal" value="${esc(P.antal)}" placeholder="Antal stk." style="margin-top:8px"></div>
-  <div class="card"><div class="lbl">Materiale</div>
-    ${PK_MATS.map(m => `<label class="check small"><input type="checkbox" data-mat="${m}" ${P.mat.includes(m) ? 'checked' : ''}> ${m}</label>`).join('')}</div>
-  <div class="card"><div class="lbl">Vigtige mål (mm)</div>
-    <div class="muted" style="font-size:14px;margin-top:6px">Antal kolve</div>${chips('kolver', ['1', '2', '3', '4'])}
-    <div class="pk-measure"><svg id="pkDiag" viewBox="0 0 120 300"></svg><div>
-      ${PK_MEAS.filter(([k]) => !k.startsWith('C') || pkCK(P).includes(k)).map(([k, t]) => `<div class="pk-mf"><b>${k}</b><input type="text" inputmode="numeric" data-m="${k}" value="${esc(P.m[k] || '')}" placeholder="${t}"></div>`).join('')}
+    <button class="btn sec small" id="pkSag" style="margin:8px 0 4px">${P.sagNr ? 'Sag ' + esc(P.sagNr) + ' · skift sag' : 'Vælg sag fra JCF Timer'}</button>
+    <label class="pk-f">Kunde<input type="text" data-f="kunde" value="${esc(P.kunde)}" placeholder="Kunde eller adresse"></label>
+    <div class="pk-2"><label class="pk-f">Tlf.<input type="text" inputmode="tel" data-f="tlf" value="${esc(P.tlf)}"></label>
+      <label class="pk-f">Ordre nr.<input type="text" data-f="ordre" value="${esc(P.ordre)}"></label></div></div>
+  <div class="card"><div class="lbl">Send til</div>
+    ${levs.length ? `<div class="chips" data-g="levId">${levs.map(l => `<button class="chip${l.id === P.levId ? ' on' : ''}" data-v="${esc(l.id)}">${esc(l.navn)}</button>`).join('')}</div>
+      ${valgtLev ? ((valgtLev.personer || []).filter(p => p.navn || p.email).map(p => `<label class="check small pk-person"><input type="checkbox" data-til="${esc(p.id)}" ${(P.til || []).includes(p.id) ? 'checked' : ''}><span><b>${esc(p.navn || p.email)}</b>${p.email && p.navn ? `<small>${esc(p.email)}</small>` : ''}</span></label>`).join('') || '<div class="pk-hint">Ingen personer hos leverandøren endnu – tilføj dem under ••• → Leverandører.</div>')
+        : '<div class="pk-hint">Ingen leverandør valgt – du vælger selv modtager, når du sender.</div>'}`
+      : `<div class="pk-hint">Opret leverandører og modtagere under ••• → Leverandører.</div>`}</div>
+  <div class="card"><div class="lbl">Antal og materiale</div>
+    <label class="pk-f">Antal${unit('data-f="antal"', P.antal, 'stk.', '0')}</label>
+    <div class="pk-f">Materiale</div>
+    <div class="pk-grid2">${PK_MATS.map(m => `<label class="check small"><input type="checkbox" data-mat="${m}" ${P.mat.includes(m) ? 'checked' : ''}> ${m}</label>`).join('')}</div></div>
+  <div class="card"><div class="lbl">Vigtige mål</div>
+    ${frow('Antal kolve', 'kolver', ['1', '2', '3', '4'])}
+    <div class="pk-measure"><svg id="pkDiag" viewBox="0 0 150 330" role="img" aria-label="Tegning af paskvil med mål"></svg><div class="pk-mfs">
+      ${PK_MEAS.filter(([k]) => !k.startsWith('C') || pkCK(P).includes(k)).map(([k, t]) => `<label class="pk-mf"><b>${k}</b><div class="grow">${unit(`data-m="${k}"`, P.m[k], 'mm', '')}<small>${t}</small></div></label>`).join('')}
     </div></div>
-    <div class="muted" style="font-size:13.5px"><b>HUSK!</b> C-mål er til midten af kolven. Alle mål måles fra bunden af paskvilen.</div><div id="pkWarn"></div></div>
+    <div class="pk-note"><b>Husk:</b> C-mål er til midten af kolven. Alle mål måles fra bunden af paskvilen.</div><div id="pkWarn"></div></div>
   <div class="card"><div class="lbl">Kolve-/rulletype</div><div class="pk-types">
     ${PK_TYPES.map(([v, t, img]) => `<button class="pk-type${P.type === v ? ' on' : ''}" data-type="${v}"><img src="paskvil/${img}.jpg" alt=""><span>${t}</span></button>`).join('')}</div></div>
-  <div class="card"><div class="lbl">Stolpebredde (mm)</div>${chips('stolpe', ['16', '20', '22', '25', 'Andet'])}${andet('stolpeAndet', 'Anden stolpebredde (mm)', P.stolpe === 'Andet')}</div>
-  <div class="card"><div class="lbl">D-mål: dorn (mm)</div><div class="muted" style="font-size:13.5px;margin-top:4px">Fra forkant stolpe til midt greb</div>
-    ${chips('dorn', ['23', '25', '28', '33', '35', '40', '45', '50', 'Andet'])}${andet('dornAndet', 'Andet D-mål (mm)', P.dorn === 'Andet')}</div>
+  <div class="card"><div class="lbl">Stolpe og dorn</div>
+    <div class="pk-f">Stolpebredde (mm)</div>${chips('stolpe', ['16', '20', '22', '25', 'Andet'])}
+    ${P.stolpe === 'Andet' ? `<div class="pk-sub">${unit('data-f="stolpeAndet"', P.stolpeAndet, 'mm', 'Anden stolpebredde')}</div>` : ''}
+    <div class="pk-f">D-mål: dorn (mm) <small>fra forkant stolpe til midt greb</small></div>${chips('dorn', ['23', '25', '28', '33', '35', '40', '45', '50', 'Andet'])}
+    ${P.dorn === 'Andet' ? `<div class="pk-sub">${unit('data-f="dornAndet"', P.dornAndet, 'mm', 'Andet D-mål')}</div>` : ''}</div>
   <div class="card"><div class="lbl">Funktioner</div>
-    <div class="muted" style="font-size:14px;margin-top:8px">Bremse</div>${chips('bremse', ['Ja', 'Nej'])}
-    ${P.bremse === 'Ja' ? `<div class="pk-sub"><div class="muted" style="font-size:14px">Bremse virker</div>${chips('bremseRet', ['Op', 'Ned'])}</div>` : ''}
-    <div class="muted" style="font-size:14px">Delt</div>${chips('delt', ['Ja', 'Nej'])}
-    ${P.delt === 'Ja' ? `<div class="pk-sub"><div class="muted" style="font-size:14px">Delt i</div>${chips('deltAnt', ['2', '3', 'Andet'])}${P.deltAnt === 'Andet' ? `<input type="text" data-f="deltAndet" value="${esc(P.deltAndet)}" placeholder="Antal dele">` : ''}</div>` : ''}
-    <div class="muted" style="font-size:14px">Låsbar</div>${chips('laasbar', ['Ja', 'Nej'])}
-    ${P.laasbar === 'Ja' ? `<div class="pk-sub"><div class="muted" style="font-size:14px">Låsetype</div>${chips('laasForm', ['Rund', 'Dråbe', 'Oval'])}
-      <div class="muted" style="font-size:14px">Suppleringslås</div>${chips('suppl', ['Ja', 'Nej'])}</div>` : ''}
-    <div class="muted" style="font-size:14px">Højre / venstre</div>${chips('side', ['Højre', 'Venstre'])}</div>
+    ${frow('Bremse', 'bremse', ['Ja', 'Nej'])}
+    ${P.bremse === 'Ja' ? frow('Bremse virker', 'bremseRet', ['Op', 'Ned'], true) : ''}
+    ${frow('Delt', 'delt', ['Ja', 'Nej'])}
+    ${P.delt === 'Ja' ? frow('Delt i', 'deltAnt', ['2', '3', 'Andet'], true) + (P.deltAnt === 'Andet' ? `<div class="pk-sub"><input type="text" inputmode="numeric" data-f="deltAndet" value="${esc(P.deltAndet)}" placeholder="Antal dele"></div>` : '') : ''}
+    ${frow('Låsbar', 'laasbar', ['Ja', 'Nej'])}
+    ${P.laasbar === 'Ja' ? frow('Låsetype', 'laasForm', ['Rund', 'Dråbe', 'Oval'], true) + frow('Suppleringslås', 'suppl', ['Ja', 'Nej'], true) : ''}
+    ${frow('Højre / venstre', 'side', ['Højre', 'Venstre'])}</div>
   <div class="card"><div class="lbl">Yderligere info</div>
     <textarea data-f="info" rows="3" placeholder="Fx låsekassetype, fabrikat" style="margin-top:8px">${esc(P.info)}</textarea>
-    <div class="lbl" style="margin-top:10px">Billeder (kommer med i PDF'en)</div>
-    <div class="pk-photos">${P.photos.map((u, i) => `<div class="pk-ph"><img src="${u}" alt=""><button data-delph="${i}" aria-label="Fjern billede">×</button></div>`).join('')}</div>
-    <label class="btn sec small" style="width:auto;display:inline-block;margin-top:8px;padding:9px 14px">Tag eller vælg billede<input type="file" id="pkFoto" accept="image/*" multiple class="hidden"></label></div>`;
-  $('#fabWrap').innerHTML = `<button class="btn fab" id="pkPdf">Lav PDF og del</button>`;
+    <div class="pk-f">Billeder <small>kommer med i PDF'en</small></div>
+    <div class="pk-photos">${P.photos.map((u, i) => `<div class="pk-ph"><img src="${u}" alt=""><button data-delph="${i}" aria-label="Fjern billede">×</button></div>`).join('')}
+      <label class="pk-addph" aria-label="Tilføj billede"><span>+</span><input type="file" id="pkFoto" accept="image/*" multiple class="hidden"></label></div></div>`;
+  const tilTxt = til.length ? 'Send til ' + til.map(p => p.navn || p.email).join(', ') : 'Lav PDF og del';
+  $('#fabWrap').innerHTML = `<button class="btn fab" id="pkPdf">${esc(tilTxt)}</button>`;
   $('#pkPdf').onclick = () => sharePaskPdf(P);
   $('#pkSag').onclick = () => vaelgPaskSag(P);
-  $('#main').querySelectorAll('[data-lev]').forEach(c => c.onclick = () => {
-    if (P.levId === c.dataset.lev) { P.levId = ''; P.til = []; }
-    else { P.levId = c.dataset.lev; const l = levListe().find(x => x.id === P.levId); const ps = (l.personer || []).filter(p => p.email); P.til = ps.length === 1 ? [ps[0].id] : []; }
-    ret(); const y = scrollY; renderPaskEdit(); scrollTo(0, y);
-  });
-  $('#main').querySelectorAll('[data-til]').forEach(c => c.onchange = () => { P.til = [...$('#main').querySelectorAll('[data-til]')].filter(x => x.checked).map(x => x.dataset.til); ret(); });
   const m = $('#main');
   m.querySelectorAll('[data-f]').forEach(el => el.oninput = () => { P[el.dataset.f] = el.value; ret(); if (el.dataset.f === 'kunde') $('#hdr h1').textContent = pkTitel(P); });
   m.querySelectorAll('[data-m]').forEach(el => {
@@ -3010,14 +3044,18 @@ function renderPaskEdit() {
     el.onblur = () => { pkActive = ''; pkDraw(P); };
   });
   m.querySelectorAll('[data-mat]').forEach(c => c.onchange = () => { P.mat = PK_MATS.filter(k => m.querySelector(`[data-mat="${k}"]`).checked); ret(); });
-  m.querySelectorAll('.chips[data-g] .chip').forEach(c => c.onclick = () => {
+  m.querySelectorAll('[data-g] [data-v]').forEach(c => c.onclick = () => {
     const g = c.parentNode.dataset.g, v = c.dataset.v;
     if (g === 'kolver') { P.kolver = v; ['C1', 'C2', 'C3', 'C4'].slice(+v).forEach(k => delete P.m[k]); }
-    else P[g] = P[g] === v ? '' : v;
-    ret(); const y = scrollY; renderPaskEdit(); scrollTo(0, y);
+    else if (g === 'levId') {
+      if (P.levId === v) { P.levId = ''; P.til = []; }
+      else { P.levId = v; const l = levListe().find(x => x.id === v); const ps = ((l && l.personer) || []).filter(p => p.email); P.til = ps.length === 1 ? [ps[0].id] : []; }
+    } else P[g] = P[g] === v ? '' : v;
+    ret(); rerender();
   });
+  m.querySelectorAll('[data-til]').forEach(c => c.onchange = () => { P.til = [...m.querySelectorAll('[data-til]')].filter(x => x.checked).map(x => x.dataset.til); ret(); rerender(); });
   m.querySelectorAll('[data-type]').forEach(b => b.onclick = () => { P.type = P.type === b.dataset.type ? '' : b.dataset.type; ret(); m.querySelectorAll('[data-type]').forEach(x => x.classList.toggle('on', x.dataset.type === P.type)); });
-  m.querySelectorAll('[data-delph]').forEach(b => b.onclick = () => { P.photos.splice(+b.dataset.delph, 1); ret(); const y = scrollY; renderPaskEdit(); scrollTo(0, y); });
+  m.querySelectorAll('[data-delph]').forEach(b => b.onclick = () => { P.photos.splice(+b.dataset.delph, 1); ret(); rerender(); });
   $('#pkFoto').onchange = async e => {
     for (const f of [...e.target.files]) {
       try {
@@ -3028,22 +3066,42 @@ function renderPaskEdit() {
         P.photos.push(c.toDataURL('image/jpeg', 0.75));
       } catch (err) { toast('Billedet kunne ikke læses'); }
     }
-    ret(); const y = scrollY; renderPaskEdit(); scrollTo(0, y);
+    ret(); rerender();
   };
   pkDraw(P); pkCheck(P);
 }
+// Lille tegning af paskvilen i samme stil som PDF'en; det felt, man skriver i, lyser blåt
 function pkDraw(P) {
   const svg = $('#pkDiag'); if (!svg) return;
-  const y0 = 285, y1 = 15, A = +P.m.A || 2100, Y = v => y0 - (Math.min(+v || 0, A) / A) * (y0 - y1), def = PK_DEF[pkN(P)];
-  const col = k => pkActive === k ? '#1f5fa8' : '#9aa3b1', w = k => pkActive === k ? 2.4 : 1;
-  const dim = (k, x, v, anchorEnd) => { const yy = Y(v); return `<line x1="${x}" y1="${y0}" x2="${x}" y2="${yy}" stroke="${col(k)}" stroke-width="${w(k)}"/><line x1="${x}" y1="${yy}" x2="61" y2="${yy}" stroke="${col(k)}" stroke-dasharray="2 2" stroke-width="${w(k)}"/><text x="${anchorEnd ? x - 3 : x + 3}" y="${(y0 + yy) / 2}" font-size="10" fill="${col(k)}" text-anchor="${anchorEnd ? 'end' : 'start'}" font-weight="${pkActive === k ? 700 : 400}">${k}</text>`; };
-  let s = `<rect x="58" y="${y1}" width="6" height="${y0 - y1}" fill="#c9ced6"/><rect x="54" y="${Y(P.m.B || A * .48) - 12}" width="14" height="24" rx="2" fill="#b0b7c2"/>`;
-  [['C1', 44], ['C2', 34], ['C3', 24], ['C4', 14]].slice(0, pkN(P)).forEach(([k, x]) => {
-    const v = P.m[k] || A * def[k];
-    s += `<rect x="55" y="${Y(v) - 4}" width="12" height="8" rx="2" fill="${pkActive === k ? '#1f5fa8' : '#7d8695'}"/>` + dim(k, x, v, true);
+  const y0 = 318, y1 = 14, A = +P.m.A || 2100, Y = v => y0 - (Math.min(+v || 0, A) / A) * (y0 - y1), def = PK_DEF[pkN(P)];
+  const blue = '#1f5fa8', ink = '#1b1f24', dim = '#8a93a0';
+  const c = k => pkActive === k ? blue : dim, sw = k => pkActive === k ? 1.6 : 0.8;
+  const xr = 86, w = 5, xR = xr + w;
+  const arrowV = (x, y, up, k) => `<path d="M${x} ${y} l-2.2 ${up ? 5 : -5} h4.4z" fill="${c(k)}"/>`;
+  const dimV = (k, x, yt, labelRight) => `<line x1="${x}" y1="${yt}" x2="${x}" y2="${y0}" stroke="${c(k)}" stroke-width="${sw(k)}"/>${arrowV(x, yt, true, k)}${arrowV(x, y0, false, k)}
+    <text x="${labelRight ? x + 3 : x - 2.5}" y="${(yt + y0) / 2 + 3}" font-size="9.5" fill="${pkActive === k ? blue : '#4b5563'}" font-weight="${pkActive === k ? 700 : 500}" text-anchor="${labelRight ? 'start' : 'end'}">${k}</text>`;
+  const ext = (x1, x2, y, k) => `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${c(k)}" stroke-width="0.6"/>`;
+  const B = +P.m.B || A * .48, yB = Y(B), sx = xR + 7, yA = Y(A);
+  let s = `<line x1="2" y1="${y0}" x2="148" y2="${y0}" stroke="${dim}" stroke-width="0.6"/>`;
+  // mål
+  [['C4', 8], ['C3', 24], ['C2', 40], ['C1', 56]].filter(([k]) => pkCK(P).includes(k)).forEach(([k, x]) => {
+    const y = Y(P.m[k] || A * def[k]); s += ext(x - 3, xr - 8, y, k) + dimV(k, x, y, true);
   });
-  s += dim('B', 86, P.m.B || A * .48, false);
-  s += `<line x1="104" y1="${y0}" x2="104" y2="${y1}" stroke="${col('A')}" stroke-width="${w('A')}"/><text x="108" y="150" font-size="10" fill="${col('A')}" font-weight="${pkActive === 'A' ? 700 : 400}">A</text><line x1="10" y1="${y0}" x2="112" y2="${y0}" stroke="#9aa3b1"/>`;
+  s += ext(sx + 2, 121, yB, 'B') + dimV('B', 118, yB, true) + ext(xR + 2, 139, yA, 'A') + dimV('A', 136, yA, true);
+  // stang og topbeslag
+  s += `<rect x="${xr}" y="${yA + 5}" width="${w}" height="${y0 - yA - 5}" fill="#fff" stroke="${ink}" stroke-width="0.9"/><line x1="${xr}" y1="${yA + 5}" x2="${xr}" y2="${y0}" stroke="${ink}" stroke-width="1.6"/>
+    <rect x="${xr + 0.5}" y="${yA}" width="${w - 1}" height="5.5" fill="#e6e8ec" stroke="${ink}" stroke-width="0.8"/>`;
+  // kolve
+  pkCK(P).forEach(k => {
+    const y = Y(P.m[k] || A * def[k]), on = pkActive === k;
+    s += `<rect x="${xr + 0.6}" y="${y - 6}" width="${w + 1.2}" height="10" fill="${on ? '#dbe7f6' : '#e6e8ec'}" stroke="${on ? blue : ink}" stroke-width="0.9"/>
+      <rect x="${xr + 0.6}" y="${y + 4.5}" width="${w + 1.2}" height="2.4" fill="#fff" stroke="${ink}" stroke-width="0.8"/>
+      <line x1="${xr}" y1="${y + 0.8}" x2="${xr - 2.5}" y2="${y + 0.8}" stroke="${ink}" stroke-width="1"/><ellipse cx="${xr - 4.6}" cy="${y}" rx="2.8" ry="1.9" fill="#fff" stroke="${on ? blue : ink}" stroke-width="0.9"/>`;
+  });
+  // låsekasse med greb
+  const on = pkActive === 'B';
+  s += `<path d="M${xR} ${yB - 18} h6.5 l4.6 11 l0.4 4 l-2.8 7.5 v8 h-8.7 z" fill="${on ? '#dbe7f6' : '#eef0f3'}" stroke="${on ? blue : ink}" stroke-width="0.9"/>
+    <ellipse cx="${sx}" cy="${yB}" rx="1.2" ry="2" fill="none" stroke="${ink}" stroke-width="0.7"/><circle cx="${sx}" cy="${yB - 5}" r="1" fill="none" stroke="${ink}" stroke-width="0.6"/>`;
   svg.innerHTML = s;
 }
 function pkCheck(P) {
@@ -3147,16 +3205,27 @@ async function syncPaskvil() {
 async function paskPdfFil(S){
   const {jsPDF}=await loadJsPDF(),d=new jsPDF({unit:"mm",format:"a4"});
   const tImg=PK_TYPES.find(x=>x[0]==S.type);const tData=tImg?await pkImg(tImg[2]):null;
-  const L=15;let y=20;
-  d.setFillColor(24,35,58);d.rect(0,0,210,12,"F");
-  d.setFont("helvetica","bold");d.setFontSize(20);d.setTextColor(24,35,58);d.text("Bestilling af paskvil",L,y+6);
-  d.setFont("helvetica","normal");d.setFontSize(13);d.text("Til terrassedør/vinduer",L,y+13);
-  d.setFontSize(9);d.setTextColor(110);d.text("Dato: "+new Date().toLocaleDateString("da-DK"),195,y+6,{align:"right"});
-  y+=24;
-  const row=(k,v)=>{d.setFontSize(10.5);d.setTextColor(110);d.text(k,L+92,y);d.setTextColor(20);d.setFont("helvetica","bold");d.text(String(v||"–"),L+135,y);d.setFont("helvetica","normal");y+=7};
+  const PW=210,PH=297,L=15,M=15,R=110,RV=R+40;
+  const ink=[27,31,36],mut=[100,110,124],navy=[23,74,132];
+  // ---- hoved som i Vinduesopmåling: blåt bånd, firmalogo/-navn og dato ----
+  d.setFillColor(31,95,168);d.rect(0,0,PW,26,"F");
+  d.setTextColor(255,255,255);d.setFont("helvetica","bold");d.setFontSize(18);d.text("Bestilling af paskvil",M,12);
+  d.setFont("helvetica","normal");d.setFontSize(11);d.text("Til terrassedør/vinduer"+(S.sagNr?" · Sag "+S.sagNr:""),M,20);
+  const logoUrl=firmaLogo(),firma=logoUrl&&kunLogo()?"":firmaNavn();let hoejre=PW-M;
+  if(logoUrl){try{const ip=d.getImageProperties(logoUrl),bh=18,lh=14,lw=Math.min(70,lh*ip.width/ip.height),bw=lw+6;
+    d.setFillColor(255,255,255);d.roundedRect(PW-M-bw,4,bw,bh,2,2,"F");
+    d.addImage(logoUrl,"PNG",PW-M-bw+3,4+(bh-lw*ip.height/ip.width)/2,lw,lw*ip.height/ip.width);hoejre=PW-M-bw-4}catch(e){}}
+  d.setTextColor(255,255,255);
+  if(firma){d.setFont("helvetica","bold");d.setFontSize(12);d.text(firma,hoejre,12,{align:"right"})}
+  d.setFont("helvetica","normal");d.setFontSize(10);d.text("Dato: "+new Date().toLocaleDateString("da-DK"),hoejre,firma||logoUrl?20:12,{align:"right"});
+  let y=34;
+  // ---- modtager ----
+  const {lev,til}=pkModtagere(S);
+  if(lev){d.setFillColor(244,246,249);d.rect(M,y-5,PW-2*M,9,"F");d.setFont("helvetica","bold");d.setFontSize(10.5);d.setTextColor(...ink);
+    d.text("Til: "+lev.navn+(til.length?"  ·  Att.: "+til.map(p=>p.navn||p.email).join(", "):""),M+3,y+0.8);y+=10}
   // ---- paskvil-tegning (CAD) i Carl Ras-stil ----
-  const ox=L,dy1=y+6,dy0=y+150,A=+S.m.A||2100,sc=(dy0-dy1)/A,Y=v=>dy0-Math.min(+v||0,A)*sc;
-  const xr=ox+51,w=2.6,xR=xr+w,blk=[20,20,20],dimc=[60,60,60],blue=[31,95,191];
+  const ox=L,dy1=y+6,dy0=y+168,A=+S.m.A||2100,sc=(dy0-dy1)/A,Y=v=>dy0-Math.min(+v||0,A)*sc;
+  const xr=ox+51,w=2.6,xR=xr+w,blk=[20,20,20],dimc=[60,60,60],blue=[31,95,168];
   const lw=v=>d.setLineWidth(v),dc=c=>d.setDrawColor(...c);
   const arr=(x,y,dir)=>{const l=1.8,h=0.55;d.setFillColor(...dimc);
     if(dir=="u")d.triangle(x,y,x-h,y+l,x+h,y+l,"F");if(dir=="d")d.triangle(x,y,x-h,y-l,x+h,y-l,"F");
@@ -3193,27 +3262,41 @@ async function paskPdfFil(S){
   d.circle(sx,yB-4.2,0.35,"S");d.circle(sx,yB-2.4,0.55,"S");d.line(sx-0.4,yB-2.4,sx+0.4,yB-2.4);
   d.ellipse(sx,yB,0.55,0.95,"S");d.rect(sx-0.35,yB-0.35,0.7,0.7,"S");
   // D-mål
-  const dorn=S.dorn=="Andet"?S.dornAndet:S.dorn,yd=gb+5;
+  var dorn=S.dorn=="Andet"?S.dornAndet:S.dorn,yd=gb+5;
   lw(0.15);dc(dimc);d.line(xr,gb+0.5,xr,yd+1.5);d.line(sx,yB+1.2,sx,yd+1.5);
   d.line(xr-3,yd,sx+3,yd);arr(xr,yd,"r");arr(sx,yd,"l");lab("D",dorn,sx+2.5,yd+1.3);
-  // felter højre
-  row("Kunde:",S.kunde);row("Tlf.:",S.tlf);row("Ordre nr.:",S.ordre);
-  y+=2;row("Antal:",S.antal?S.antal+" stk.":"");row("Materiale:",(S.mat||[]).join(", "));
-  y+=3;d.setFont("helvetica","bold");d.setFontSize(11);d.setTextColor(24,35,58);d.text("Vigtige mål (mm)",L+92,y);d.setFont("helvetica","normal");y+=7;
-  row("A:",S.m.A);row("B (midt grebshøjde):",S.m.B);row("Antal kolve:",String(pkN(S)));pkCK(S).forEach(k=>row(k+":",S.m[k]));
-  d.setFontSize(8.5);d.setTextColor(110);d.text("C-mål er til midten af kolven.",L+92,y-2);y+=5;
-  const t=PK_TYPES.find(x=>x[0]==S.type);row("Kolve/rulletype:",t?t[1]:"");
-  if(t){try{d.addImage(tData,"JPEG",L+135,y-3,20,24)}catch(e){}y+=24}
-  row("Stolpebredde:",S.stolpe=="Andet"?S.stolpeAndet+" mm":(S.stolpe?S.stolpe+" mm":""));
-  row("D-mål (dorn):",S.dorn=="Andet"?S.dornAndet+" mm":(S.dorn?S.dorn+" mm":""));
-  row("Bremse:",S.bremse+(S.bremse=="Ja"&&S.bremseRet?" – "+S.bremseRet:""));
-  row("Delt:",S.delt+(S.delt=="Ja"?" – "+(S.deltAnt=="Andet"?S.deltAndet:S.deltAnt):""));
-  row("Låsbar:",S.laasbar);if(S.laasbar=="Ja"){row("Låsetype:",S.laasForm);row("Suppleringslås:",S.suppl)}row("Højre/venstre:",S.side);
-  y=Math.max(y,dy0+10);
-  d.setFont("helvetica","bold");d.setFontSize(11);d.setTextColor(24,35,58);d.text("Yderligere info",L,y);d.setFont("helvetica","normal");y+=6;
-  d.setFontSize(10);d.setTextColor(20);const lines=d.splitTextToSize(S.info||"–",180);d.text(lines,L,y);y+=lines.length*5+4;
-  if(S.photos.length){d.addPage();d.setFont("helvetica","bold");d.setFontSize(13);d.text("Billeder",L,20);let px=L,py=28;S.photos.forEach(p=>{if(py>230){d.addPage();py=20}d.addImage(p,"JPEG",px,py,85,64);px+=92;if(px>150){px=L;py+=70}})}
-
+  // ---- oplysninger i højre side ----
+  y=dy1-2;
+  const sek=t=>{d.setFillColor(230,238,248);d.rect(R-2,y-4.4,PW-M-R+2,7,"F");d.setFont("helvetica","bold");d.setFontSize(10);d.setTextColor(...navy);d.text(t,R,y);y+=7};
+  const row=(k,v,mark)=>{const val=v===undefined||v===null||v===""?"–":String(v);
+    if(mark&&val!=="–"){d.setFillColor(192,57,43);d.rect(R-2,y-3.8,PW-M-R+2,5.2,"F");d.setTextColor(255,255,255);d.setFont("helvetica","bold");d.setFontSize(9.5);d.text(k,R,y);d.text(val,RV,y)}
+    else{d.setFont("helvetica","normal");d.setFontSize(9.5);d.setTextColor(...mut);d.text(k,R,y);d.setFont("helvetica","bold");d.setTextColor(...ink);const vl=d.splitTextToSize(val,PW-M-RV).slice(0,3);d.text(vl,RV,y);y+=(vl.length-1)*4.4}
+    y+=5.6};
+  sek("Kunde");row("Kunde",S.kunde);row("Tlf.",S.tlf);row("Ordre nr.",S.ordre);row("Antal",S.antal?S.antal+" stk.":"");row("Materiale",(S.mat||[]).join(", "));y+=2.5;
+  sek("Mål (mm)");row("A – samlet længde",S.m.A);row("B – midt grebshøjde",S.m.B);row("Antal kolve",String(pkN(S)));pkCK(S).forEach(k=>row(k+" – kolv "+k.slice(1),S.m[k]));
+  d.setFont("helvetica","italic");d.setFontSize(8);d.setTextColor(...mut);d.text("C-mål er til midten af kolven. Målt fra bunden.",R,y-1.2);y+=6.5;
+  sek("Beslag");row("Kolve/rulletype",tImg?tImg[1]:"");
+  if(tData){try{d.setDrawColor(223,227,232);d.rect(RV,y-3.5,16,19);d.addImage(tData,"JPEG",RV+0.5,y-3,15,18)}catch(e){}y+=20}
+  row("Stolpebredde",S.stolpe=="Andet"?(S.stolpeAndet?S.stolpeAndet+" mm":""):(S.stolpe?S.stolpe+" mm":""));
+  row("D-mål (dorn)",dorn?dorn+" mm":"");y+=2.5;
+  sek("Funktioner");
+  row("Bremse",S.bremse+(S.bremse=="Ja"&&S.bremseRet?" – "+S.bremseRet.toLowerCase():""));
+  row("Delt",S.delt+(S.delt=="Ja"?" – "+(S.deltAnt=="Andet"?S.deltAndet:S.deltAnt)+" dele":""));
+  row("Låsbar",S.laasbar);if(S.laasbar=="Ja"){row("Låsetype",S.laasForm);row("Suppleringslås",S.suppl==="Ja"?"JA":S.suppl,S.suppl==="Ja")}
+  row("Højre/venstre",S.side);
+  // ---- yderligere info ----
+  y=Math.max(y+4,dy0+12);
+  d.setFillColor(230,238,248);d.rect(M,y-4.4,PW-2*M,7,"F");d.setFont("helvetica","bold");d.setFontSize(10);d.setTextColor(...navy);d.text("Yderligere info",M+2,y);y+=7;
+  d.setFont("helvetica","normal");d.setFontSize(10);d.setTextColor(...ink);
+  const lines=d.splitTextToSize(S.info||"–",PW-2*M-4);d.text(lines.slice(0,Math.max(1,Math.floor((PH-24-y)/5))),M+2,y);
+  // ---- billeder ----
+  if(S.photos.length){d.addPage();y=M+5;d.setFillColor(230,238,248);d.rect(M,y-4.4,PW-2*M,7,"F");d.setFont("helvetica","bold");d.setFontSize(10);d.setTextColor(...navy);d.text("Billeder",M+2,y);y+=6;
+    let px=M,col=0;for(const p of S.photos){let w=87,h=65;try{const ip=d.getImageProperties(p);h=Math.min(65,w*ip.height/ip.width);w=h*ip.width/ip.height}catch(e){}
+      if(y+65>PH-18){d.addPage();y=M}d.addImage(p,"JPEG",px,y,w,h);col++;if(col==2){col=0;px=M;y+=70}else px=M+93}}
+  // ---- sidefod ----
+  const n=d.getNumberOfPages();
+  for(let i=1;i<=n;i++){d.setPage(i);d.setFont("helvetica","normal");d.setFontSize(8);d.setTextColor(120,128,140);
+    d.text("Paskvil · "+pkTitel(S),M,PH-8);d.text("Side "+i+" af "+n,PW-M,PH-8,{align:"right"})}
   return d;
 }
 

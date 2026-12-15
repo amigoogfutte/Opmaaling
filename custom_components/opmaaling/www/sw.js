@@ -1,5 +1,5 @@
 // Gemmer appen på enheden, så den virker uden internet.
-const CACHE = 'opmaaling-v108';
+const CACHE = 'opmaaling-v109';
 const FILES = ['./index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './lib/jspdf.umd.min.js', './paskvil/k1.jpg', './paskvil/k2.jpg', './paskvil/k3.jpg', './paskvil/k4.jpg', './paskvil/r5.jpg', './paskvil/r6.jpg',
   './raaglas/4-mm-abstrach.jpg', './raaglas/4-mm-barroch.jpg', './raaglas/4-mm-chincilla.jpg', './raaglas/4-mm-cotswold.jpg', './raaglas/4-mm-graa-parsol.jpg', './raaglas/4-mm-gross-artic.jpg', './raaglas/4-mm-gross-kathedral.jpg', './raaglas/4-mm-klein-kathedral.jpg', './raaglas/4-mm-ornament-504.jpg', './raaglas/4-mm-ornament-520.jpg', './raaglas/4-mm-ornament-597.jpg', './raaglas/4-mm-pacific.jpg', './raaglas/4-mm-satimat.jpg', './raaglas/4-mm-silvit.jpg', './raaglas/4-mm-small-artic.jpg', './raaglas/6-mm-antelio-klar.jpg', './raaglas/6-mm-antelio-silver.jpg', './raaglas/6-mm-spejtraad.jpg', './raaglas/7-mm-georgian-traad.jpg', './raaglas/7-mm-treclar-traad.jpg'];
 const SCOPE = new URL('./', self.location).pathname;

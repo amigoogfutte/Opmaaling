@@ -171,7 +171,7 @@
 
 <script>
 "use strict";
-const APP_VERSION = '1.2.0';
+const APP_VERSION = '1.2.1';
 /* ============ Data og lagring ============ */
 let data = { sager: [], paskvil: [] };
 let view = { name: 'tools', sagId: null };
@@ -2859,8 +2859,18 @@ async function pkImg(k) {
   return pkImgCache[k];
 }
 function nyPask() {
-  return { id: uid(), oprettet: Date.now(), updated: Date.now(), sagNr: '', kunde: '', tlf: '', ordre: '', mats: {}, m: {}, kolver: '4', type: '',
+  return { id: uid(), oprettet: Date.now(), updated: Date.now(), sagNr: '', kunde: '', tlf: '', ordre: '', antal: '', mat: [], m: {}, kolver: '4', type: '',
     stolpe: '', stolpeAndet: '', dorn: '', dornAndet: '', bremse: '', bremseRet: '', delt: '', deltAnt: '', deltAndet: '', laasbar: '', side: '', info: '', photos: [] };
+}
+function pkFix(P) {
+  P.m = P.m || {}; P.photos = P.photos || [];
+  if (!Array.isArray(P.mat)) {
+    const o = P.mats || {}, k = Object.keys(o).filter(x => o[x] > 0);
+    P.mat = k; if (P.antal === undefined) P.antal = k.length ? String(k.reduce((a, x) => a + o[x], 0)) : '';
+    delete P.mats;
+  }
+  if (P.antal === undefined) P.antal = '';
+  return P;
 }
 const pkTitel = P => P.kunde || (P.sagNr ? 'Sag ' + P.sagNr : 'Uden kunde');
 
@@ -2903,7 +2913,9 @@ function renderPaskEdit() {
     <div class="row" style="gap:8px;margin-top:8px"><div class="grow"><div class="lbl">Tlf.</div><input type="text" inputmode="tel" data-f="tlf" value="${esc(P.tlf)}"></div>
       <div class="grow"><div class="lbl">Ordre nr.</div><input type="text" data-f="ordre" value="${esc(P.ordre)}"></div></div></div>
   <div class="card"><div class="lbl">Antal</div>
-    ${PK_MATS.map(m => `<div class="pk-mat"><span>${m}</span><div class="pk-step"><button data-mat="${m}" data-d="-1">−</button><b>${P.mats[m] || 0}</b><button data-mat="${m}" data-d="1">+</button></div></div>`).join('')}</div>
+    <input type="text" inputmode="numeric" data-f="antal" value="${esc(P.antal)}" placeholder="Antal stk." style="margin-top:8px"></div>
+  <div class="card"><div class="lbl">Materiale</div>
+    ${PK_MATS.map(m => `<label class="check small"><input type="checkbox" data-mat="${m}" ${P.mat.includes(m) ? 'checked' : ''}> ${m}</label>`).join('')}</div>
   <div class="card"><div class="lbl">Vigtige mål (mm)</div>
     <div class="muted" style="font-size:14px;margin-top:6px">Antal kolve</div>${chips('kolver', ['1', '2', '3', '4'])}
     <div class="pk-measure"><svg id="pkDiag" viewBox="0 0 120 300"></svg><div>
@@ -2937,7 +2949,7 @@ function renderPaskEdit() {
     el.onfocus = () => { pkActive = el.dataset.m; pkDraw(P); };
     el.onblur = () => { pkActive = ''; pkDraw(P); };
   });
-  m.querySelectorAll('[data-mat]').forEach(b => b.onclick = () => { const k = b.dataset.mat; P.mats[k] = Math.max(0, (P.mats[k] || 0) + +b.dataset.d); b.parentNode.querySelector('b').textContent = P.mats[k]; ret(); });
+  m.querySelectorAll('[data-mat]').forEach(c => c.onchange = () => { P.mat = PK_MATS.filter(k => m.querySelector(`[data-mat="${k}"]`).checked); ret(); });
   m.querySelectorAll('.chips[data-g] .chip').forEach(c => c.onclick = () => {
     const g = c.parentNode.dataset.g, v = c.dataset.v;
     if (g === 'kolver') { P.kolver = v; ['C1', 'C2', 'C3', 'C4'].slice(+v).forEach(k => delete P.m[k]); }
@@ -3044,7 +3056,7 @@ async function syncPaskvil() {
     const local = data.paskvil.find(p => p.id === x.id);
     if (!local || (x.updated || 0) > (local.updated || 0)) {
       const res = await api('paskvil/' + encodeURIComponent(x.id)); if (!res.ok) continue;
-      const P = await res.json(); P.photos = P.photos || []; P.mats = P.mats || {}; P.m = P.m || {};
+      const P = await res.json(); pkFix(P);
       const i = data.paskvil.findIndex(p => p.id === P.id); if (i >= 0) data.paskvil[i] = P; else data.paskvil.push(P);
       changed = true;
     }
@@ -3115,7 +3127,7 @@ async function paskPdfFil(S){
   d.line(xr-3,yd,sx+3,yd);arr(xr,yd,"r");arr(sx,yd,"l");lab("D",dorn,sx+2.5,yd+1.3);
   // felter højre
   row("Kunde:",S.kunde);row("Tlf.:",S.tlf);row("Ordre nr.:",S.ordre);
-  y+=2;row("Antal:",PK_MATS.filter(m=>S.mats[m]).map(m=>S.mats[m]+" stk. "+m).join(", "));
+  y+=2;row("Antal:",S.antal?S.antal+" stk.":"");row("Materiale:",(S.mat||[]).join(", "));
   y+=3;d.setFont("helvetica","bold");d.setFontSize(11);d.setTextColor(24,35,58);d.text("Vigtige mål (mm)",L+92,y);d.setFont("helvetica","normal");y+=7;
   row("A:",S.m.A);row("B (midt grebshøjde):",S.m.B);row("Antal kolve:",String(pkN(S)));pkCK(S).forEach(k=>row(k+":",S.m[k]));
   d.setFontSize(8.5);d.setTextColor(110);d.text("C-mål er til midten af kolven.",L+92,y-2);y+=5;
@@ -3382,6 +3394,7 @@ const onClaude = /claude/i.test(location.hostname);
   const d = await store.get();
   if (d && Array.isArray(d.sager)) data = d;
   if (!Array.isArray(data.paskvil)) data.paskvil = [];
+  data.paskvil.forEach(pkFix);
   if (await migrateFotos(data.sager)) save(true);
   await handleLoginReturn();
   render();

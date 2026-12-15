@@ -2874,7 +2874,7 @@ function renderPaskListe() {
     $('#pkList').innerHTML = f.length ? f.map(P => `<div class="card clickable row" data-id="${esc(P.id)}"><div class="grow">
       <div class="title">${esc(pkTitel(P))}</div>
       <div class="muted" style="font-size:14px">${[P.sagNr ? 'Sag ' + P.sagNr : '', P.ordre ? 'Ordre ' + P.ordre : '', P.m && P.m.A ? 'A = ' + P.m.A + ' mm' : '', pkN(P) + ' kolve'].filter(Boolean).map(esc).join(' · ')}</div>
-      <div class="muted" style="font-size:12.5px">${P.sendt ? 'PDF lavet ' + fmtDato(P.sendt) : 'Oprettet ' + fmtDato(P.oprettet)}</div></div><div class="muted" style="font-size:22px">›</div></div>`).join('')
+      <div class="muted" style="font-size:12.5px">${P.sendt ? 'PDF lavet ' + fmtDato(P.sendt) : 'Oprettet ' + fmtDato(P.oprettet)}</div></div></div>`).join('')
       : `<div class="empty">${list.length ? `Ingen matcher "${esc(q)}".` : 'Ingen paskvil-opmålinger endnu.<br>Tryk på <b>Ny paskvil-opmåling</b> for at starte.'}</div>`;
     $('#pkList').querySelectorAll('[data-id]').forEach(el => el.onclick = () => { view = { name: 'paskEdit', pId: el.dataset.id }; render(); });
   };

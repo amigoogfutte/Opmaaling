@@ -1,4 +1,4 @@
-"""Vinduesopmåling: gemmer opmålinger fra mobil-appen i Home Assistant og viser appen."""
+"""Værktøjskassen (Vinduesopmåling og Paskvil-opmåling): gemmer opmålinger fra mobil-appen i Home Assistant og viser appen."""
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.exceptions import Unauthorized
 
-from .const import APP_URL, DOMAIN, MAX_FOTO_BYTES, MAX_SAG_BYTES, PANEL_URL_PATH, STORAGE_DIR
+from .const import APP_URL, DOMAIN, MAX_FOTO_BYTES, MAX_PASKVIL_BYTES, MAX_SAG_BYTES, PANEL_URL_PATH, STORAGE_DIR
 
 _LOGGER = logging.getLogger(__name__)
 _ID_RE = re.compile(r"^[A-Za-z0-9_-]{4,64}$")
@@ -325,6 +325,48 @@ class BrugereView(_Base):
         ])
 
 
+class PaskvilListeView(_Base):
+    """Paskvil-opmålinger (gemmes for sig i /config/opmaaling/paskvil)."""
+
+    url = "/api/opmaaling/paskvil"
+    name = "api:opmaaling:paskvil"
+
+    async def get(self, request: web.Request) -> web.Response:
+        return self.json(await self.hass.async_add_executor_job(self.store.list_sager, request["hass_user"]))
+
+
+class PaskvilView(_Base):
+    url = "/api/opmaaling/paskvil/{pid}"
+    name = "api:opmaaling:paskvil:en"
+
+    async def get(self, request: web.Request, pid: str) -> web.Response:
+        if not _ID_RE.match(pid):
+            return self.json_message("Ugyldigt id", 400)
+        d = await self.hass.async_add_executor_job(self.store.read_sag, pid)
+        if d is None or not adgang(request["hass_user"], d):
+            return self.json_message("Findes ikke", 404)
+        return self.json(d)
+
+    async def put(self, request: web.Request, pid: str) -> web.Response:
+        if not _ID_RE.match(pid):
+            return self.json_message("Ugyldigt id", 400)
+        body = await request.read()
+        if len(body) > MAX_PASKVIL_BYTES:
+            return self.json_message("For stor", 413)
+        try:
+            obj = json.loads(body)
+        except ValueError:
+            return self.json_message("Ugyldig JSON", 400)
+        if not isinstance(obj, dict) or obj.get("id") != pid:
+            return self.json_message("Forkert indhold", 400)
+        status, res = await self.hass.async_add_executor_job(self.store.put_sag, pid, obj, request["hass_user"])
+        if status == 403:
+            return self.json_message("Ingen adgang", 403)
+        if status == 409:
+            return self.json({"conflict": True, "sag": res}, 409)
+        return self.json({"ok": True, **(res or {})})
+
+
 class AppRedirectView(HomeAssistantView):
     """Kort adresse: /opmaaling → appen."""
 
@@ -336,16 +378,25 @@ class AppRedirectView(HomeAssistantView):
         raise web.HTTPFound(f"{APP_URL}/index.html")
 
 
+class VaerktoejsRedirectView(AppRedirectView):
+    """Kort adresse: /vaerktoejskassen-start → appen."""
+
+    url = "/vaerktoejskassen-start"
+    name = "opmaaling:vaerktoejskassen"
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Sæt integrationen op."""
     store = Store(hass.config.path(STORAGE_DIR))
     await hass.async_add_executor_job(store.ensure)
+    pstore = Store(hass.config.path(STORAGE_DIR, "paskvil"))
+    await hass.async_add_executor_job(pstore.ensure)
 
     data = hass.data.setdefault(DOMAIN, {})
     if not data.get("http_registered"):
         # HTTP-ruter kan ikke fjernes igen, så de registreres kun én gang pr. opstart.
         await hass.http.async_register_static_paths([StaticPathConfig(APP_URL, str(WWW), False)])
-        for view in (SagerView(hass, store), SagView(hass, store), FotosView(hass, store), FotoView(hass, store), MigView(hass, store), BrugereView(hass, store), FirmaView(hass, store), AppRedirectView()):
+        for view in (SagerView(hass, store), SagView(hass, store), FotosView(hass, store), FotoView(hass, store), MigView(hass, store), BrugereView(hass, store), FirmaView(hass, store), PaskvilListeView(hass, pstore), PaskvilView(hass, pstore), AppRedirectView(), VaerktoejsRedirectView()):
             hass.http.register_view(view)
         data["http_registered"] = True
 
@@ -374,8 +425,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     frontend.async_register_built_in_panel(
         hass,
         component_name="iframe",
-        sidebar_title="Opmåling",
-        sidebar_icon="mdi:window-closed-variant",
+        sidebar_title="Værktøjskassen",
+        sidebar_icon="mdi:toolbox",
         frontend_url_path=PANEL_URL_PATH,
         config={"url": f"{APP_URL}/index.html"},
         require_admin=False,

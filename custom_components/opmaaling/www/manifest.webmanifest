@@ -1,6 +1,6 @@
 {
-  "name": "Vinduesopmåling",
-  "short_name": "Opmåling",
+  "name": "Værktøjskassen",
+  "short_name": "Værktøjskassen",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

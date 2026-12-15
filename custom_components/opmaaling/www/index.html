@@ -6,11 +6,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Opmåling">
+<meta name="apple-mobile-web-app-title" content="Værktøjskassen">
 <meta name="theme-color" content="#1f5fa8">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
-<title>Vinduesopmåling</title>
+<title>Værktøjskassen</title>
 <style>
   :root {
     --blue: #1f5fa8; --blue-d: #174a84; --navy: #15365e; --bg: #f3f5f8; --card: #fff; --text: #17202b;
@@ -135,6 +135,30 @@
   .syncbar.busy { background: #eef1f5; color: #4b5563; }
   .syncbar.offline { background: #eef1f5; color: #4b5563; }
   .syncbar.login, .syncbar.error { background: #fff7e0; color: #6b5300; border: 1px solid #f1d27a; font-weight: 600; }
+  .tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .tool { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 14px; text-align: left; color: var(--text); font: inherit; cursor: pointer; }
+  .tool svg { width: 40px; height: 40px; color: var(--navy); display: block; }
+  .tool b { display: block; margin-top: 10px; font-size: 16px; }
+  .tool span { color: var(--muted); font-size: 13.5px; }
+  .tool:active { background: #eef3f9; }
+  .pk-mat { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .pk-mat:last-child { border: 0; }
+  .pk-step { display: flex; align-items: center; gap: 8px; }
+  .pk-step button { width: 38px; height: 38px; border-radius: 9px; border: 1px solid #cfd5dd; background: #fff; font-size: 20px; color: var(--text); }
+  .pk-step b { min-width: 24px; text-align: center; }
+  .pk-measure { display: grid; grid-template-columns: 110px 1fr; gap: 12px; margin: 6px 0 10px; }
+  .pk-measure svg { width: 110px; height: auto; background: #fafbfc; border: 1px solid var(--line); border-radius: 8px; }
+  .pk-mf { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
+  .pk-mf b { width: 28px; flex: none; }
+  .pk-types { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+  .pk-type { border: 2px solid var(--line); border-radius: 10px; background: #fff; padding: 6px; font-size: 12.5px; color: var(--text); }
+  .pk-type img { width: 100%; height: 88px; object-fit: contain; display: block; }
+  .pk-type.on { border-color: var(--blue); background: #e6eef8; font-weight: 600; }
+  .pk-sub { margin: 2px 0 8px; padding-left: 12px; border-left: 3px solid #dbe5f2; }
+  .pk-photos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .pk-ph { position: relative; }
+  .pk-ph img { width: 76px; height: 76px; object-fit: cover; border-radius: 8px; display: block; }
+  .pk-ph button { position: absolute; top: -6px; right: -6px; width: 24px; height: 24px; border-radius: 50%; border: 0; background: var(--red); color: #fff; font-size: 15px; line-height: 1; }
 </style>
 </head>
 <body>
@@ -147,10 +171,10 @@
 
 <script>
 "use strict";
-const APP_VERSION = '1.1.3';
+const APP_VERSION = '1.2.0';
 /* ============ Data og lagring ============ */
-let data = { sager: [] };
-let view = { name: 'home', sagId: null };
+let data = { sager: [], paskvil: [] };
+let view = { name: 'tools', sagId: null };
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1658,7 +1682,10 @@ function render() {
   if (view.name === 'adr' && sag() && adr()) renderAdr();
   else if ((view.name === 'sag' || view.name === 'adr') && sag()) { view = { ...view, name: 'sag' }; renderSag(); }
   else if (view.name === 'arkiv') renderArkiv();
-  else { view = { name: 'home' }; renderHome(); }
+  else if (view.name === 'home') renderHome();
+  else if (view.name === 'pask') renderPaskListe();
+  else if (view.name === 'paskEdit') renderPaskEdit();
+  else { view = { name: 'tools' }; renderTools(); }
   window.scrollTo(0, 0);
 }
 const sagLabel = s => s.nr ? `Sag ${s.nr}` : 'Sag uden nummer';
@@ -1718,7 +1745,8 @@ function sagListe(list, emptyHTML, from) {
 const searchHTML = ph => `<input type="text" id="q" placeholder="${ph}" style="margin-bottom:10px">`;
 
 function renderHome() {
-  $('#hdr').innerHTML = `<h1>Sager</h1><button id="arkBtn">Arkiv</button><button id="more">•••</button>`;
+  $('#hdr').innerHTML = `<button id="toolsBack">‹</button><h1>Vinduesopmåling</h1><button id="arkBtn">Arkiv</button><button id="more">•••</button>`;
+  $('#toolsBack').onclick = () => { view = { name: 'tools' }; render(); };
   $('#more').onclick = () => menuSheet('Menu', [
     ...(kanRetteFirma() ? [[retLevAdr, 'Leveringsadresser'], [retFirma, 'Firma og logo']] : []),
     [openBackup, 'Backup'],
@@ -2802,6 +2830,310 @@ async function sharePDF(s, only, navn) {
   bg.querySelector('a[download]').addEventListener('click', () => setTimeout(() => toast('PDF gemt i Overførsler'), 300));
 }
 
+/* ============ Værktøjskassen: forside ============ */
+function renderTools() {
+  $('#hdr').innerHTML = `<h1>Værktøjskassen</h1>`;
+  const nV = liveSager().filter(s => !s.arkiveret).length, nP = livePask().length;
+  $('#main').innerHTML = syncBarHTML() + `<div class="tools">
+    <button class="tool" id="tVin"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="9" y="6" width="30" height="36" rx="2" fill="none" stroke="currentColor" stroke-width="3"/><path d="M24 6v36M9 24h30" stroke="currentColor" stroke-width="3"/></svg>
+      <b>Vinduesopmåling</b><span>${nV} aktiv${nV === 1 ? '' : 'e'} sag${nV === 1 ? '' : 'er'}</span></button>
+    <button class="tool" id="tPask"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="21" y="3" width="6" height="42" rx="1" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="15" cy="12" r="3.5" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="15" cy="38" r="3.5" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M27 19h7l3 6-3 6h-7" fill="none" stroke="currentColor" stroke-width="3"/></svg>
+      <b>Paskvil-opmåling</b><span>${nP} opmåling${nP === 1 ? '' : 'er'}</span></button>
+  </div><div class="muted" style="text-align:center;font-size:12px;margin-top:24px">Version ${APP_VERSION}</div>`;
+  $('#fabWrap').innerHTML = '';
+  $('#tVin').onclick = () => { view = { name: 'home' }; render(); };
+  $('#tPask').onclick = () => { view = { name: 'pask' }; render(); };
+}
+
+/* ============ Paskvil-opmåling ============ */
+const PK_TYPES = [['1', 'Kolve type 1', 'k1'], ['2', 'Kolve type 2', 'k2'], ['3', 'Kolve type 3', 'k3'], ['4', 'Kolve type 4', 'k4'], ['5', 'Rulle type 5', 'r5'], ['6', 'Rulle type 6', 'r6']];
+const PK_MATS = ['Træ', 'Træ/alu', 'Alu', 'Plast'];
+const PK_MEAS = [['A', 'Samlet længde'], ['B', 'Midt grebshøjde'], ['C1', 'Kolv 1 (nederst)'], ['C2', 'Kolv 2'], ['C3', 'Kolv 3'], ['C4', 'Kolv 4 (øverst)']];
+const PK_DEF = { 1: { C1: .88 }, 2: { C1: .15, C2: .88 }, 3: { C1: .15, C2: .62, C3: .9 }, 4: { C1: .12, C2: .31, C3: .69, C4: .93 } };
+const pkN = S => +(S && S.kolver) || 4;
+const pkCK = S => ['C1', 'C2', 'C3', 'C4'].slice(0, pkN(S));
+const livePask = () => (data.paskvil || []).filter(p => !p.deleted);
+const pkImgCache = {};
+async function pkImg(k) {
+  if (!pkImgCache[k]) pkImgCache[k] = blobToDataURL(await (await fetch('paskvil/' + k + '.jpg')).blob());
+  return pkImgCache[k];
+}
+function nyPask() {
+  return { id: uid(), oprettet: Date.now(), updated: Date.now(), sagNr: '', kunde: '', tlf: '', ordre: '', mats: {}, m: {}, kolver: '4', type: '',
+    stolpe: '', stolpeAndet: '', dorn: '', dornAndet: '', bremse: '', bremseRet: '', delt: '', deltAnt: '', deltAndet: '', laasbar: '', side: '', info: '', photos: [] };
+}
+const pkTitel = P => P.kunde || (P.sagNr ? 'Sag ' + P.sagNr : 'Uden kunde');
+
+function renderPaskListe() {
+  $('#hdr').innerHTML = `<button id="back">‹ Værktøjer</button><h1>Paskvil-opmåling</h1>`;
+  $('#back').onclick = () => { view = { name: 'tools' }; render(); };
+  const list = livePask().sort((a, b) => (b.updated || 0) - (a.updated || 0));
+  $('#main').innerHTML = syncBarHTML() + (list.length > 4 ? searchHTML('Søg kunde, sag eller ordre nr.') : '') + `<div id="pkList"></div>`;
+  const draw = q => {
+    const f = list.filter(P => !q || [P.kunde, P.sagNr, P.ordre, P.tlf].join(' ').toLowerCase().includes(q.toLowerCase()));
+    $('#pkList').innerHTML = f.length ? f.map(P => `<div class="card clickable row" data-id="${esc(P.id)}"><div class="grow">
+      <div class="title">${esc(pkTitel(P))}</div>
+      <div class="muted" style="font-size:14px">${[P.sagNr ? 'Sag ' + P.sagNr : '', P.ordre ? 'Ordre ' + P.ordre : '', P.m && P.m.A ? 'A = ' + P.m.A + ' mm' : '', pkN(P) + ' kolve'].filter(Boolean).map(esc).join(' · ')}</div>
+      <div class="muted" style="font-size:12.5px">${P.sendt ? 'PDF lavet ' + fmtDato(P.sendt) : 'Oprettet ' + fmtDato(P.oprettet)}</div></div><div class="muted" style="font-size:22px">›</div></div>`).join('')
+      : `<div class="empty">${list.length ? `Ingen matcher "${esc(q)}".` : 'Ingen paskvil-opmålinger endnu.<br>Tryk på <b>Ny paskvil-opmåling</b> for at starte.'}</div>`;
+    $('#pkList').querySelectorAll('[data-id]').forEach(el => el.onclick = () => { view = { name: 'paskEdit', pId: el.dataset.id }; render(); });
+  };
+  const q = $('#q'); if (q) q.oninput = () => draw(q.value.trim());
+  draw('');
+  $('#fabWrap').innerHTML = `<button class="btn fab" id="newPask">+ Ny paskvil-opmåling</button>`;
+  $('#newPask').onclick = () => { const P = nyPask(); data.paskvil.push(P); save(); view = { name: 'paskEdit', pId: P.id }; render(); };
+}
+
+let pkActive = '';
+function renderPaskEdit() {
+  const P = livePask().find(x => x.id === view.pId);
+  if (!P) { view = { name: 'pask' }; return render(); }
+  const ret = () => { P.updated = Date.now(); save(); };
+  $('#hdr').innerHTML = `<button id="back">‹ Liste</button><h1>${esc(pkTitel(P))}</h1><button id="more">•••</button>`;
+  $('#back').onclick = () => { view = { name: 'pask' }; render(); };
+  $('#more').onclick = () => menuSheet('Paskvil-opmåling', [
+    [async () => { if (await dialog({ text: 'Slet denne paskvil-opmåling?', ok: 'Slet', danger: true })) { P.deleted = true; ret(); view = { name: 'pask' }; render(); toast('Slettet'); } }, 'Slet opmåling'],
+  ]);
+  const chips = (g, vals) => `<div class="chips" data-g="${g}">${vals.map(v => `<button class="chip${(g === 'kolver' ? String(pkN(P)) === v : P[g] === v) ? ' on' : ''}" data-v="${esc(v)}">${esc(v)}</button>`).join('')}</div>`;
+  const andet = (id, lbl, show) => show ? `<div class="pk-sub"><div class="lbl" style="margin-top:6px">${lbl}</div><input type="text" inputmode="numeric" data-f="${id}" value="${esc(P[id])}"></div>` : '';
+  $('#main').innerHTML = `
+  <div class="card"><div class="lbl">Sag og kunde</div>
+    <button class="btn sec small" id="pkSag" style="margin:8px 0">${P.sagNr ? 'Sag ' + esc(P.sagNr) + ' – skift' : 'Vælg sag fra JCF Timer'}</button>
+    <div class="lbl" style="margin-top:6px">Kunde</div><input type="text" data-f="kunde" value="${esc(P.kunde)}">
+    <div class="row" style="gap:8px;margin-top:8px"><div class="grow"><div class="lbl">Tlf.</div><input type="text" inputmode="tel" data-f="tlf" value="${esc(P.tlf)}"></div>
+      <div class="grow"><div class="lbl">Ordre nr.</div><input type="text" data-f="ordre" value="${esc(P.ordre)}"></div></div></div>
+  <div class="card"><div class="lbl">Antal</div>
+    ${PK_MATS.map(m => `<div class="pk-mat"><span>${m}</span><div class="pk-step"><button data-mat="${m}" data-d="-1">−</button><b>${P.mats[m] || 0}</b><button data-mat="${m}" data-d="1">+</button></div></div>`).join('')}</div>
+  <div class="card"><div class="lbl">Vigtige mål (mm)</div>
+    <div class="muted" style="font-size:14px;margin-top:6px">Antal kolve</div>${chips('kolver', ['1', '2', '3', '4'])}
+    <div class="pk-measure"><svg id="pkDiag" viewBox="0 0 120 300"></svg><div>
+      ${PK_MEAS.filter(([k]) => !k.startsWith('C') || pkCK(P).includes(k)).map(([k, t]) => `<div class="pk-mf"><b>${k}</b><input type="text" inputmode="numeric" data-m="${k}" value="${esc(P.m[k] || '')}" placeholder="${t}"></div>`).join('')}
+    </div></div>
+    <div class="muted" style="font-size:13.5px"><b>HUSK!</b> C-mål er til midten af kolven. Alle mål måles fra bunden af paskvilen.</div><div id="pkWarn"></div></div>
+  <div class="card"><div class="lbl">Kolve-/rulletype</div><div class="pk-types">
+    ${PK_TYPES.map(([v, t, img]) => `<button class="pk-type${P.type === v ? ' on' : ''}" data-type="${v}"><img src="paskvil/${img}.jpg" alt=""><span>${t}</span></button>`).join('')}</div></div>
+  <div class="card"><div class="lbl">Stolpebredde (mm)</div>${chips('stolpe', ['16', '20', '22', '25', 'Andet'])}${andet('stolpeAndet', 'Anden stolpebredde (mm)', P.stolpe === 'Andet')}</div>
+  <div class="card"><div class="lbl">D-mål: dorn (mm)</div><div class="muted" style="font-size:13.5px;margin-top:4px">Fra forkant stolpe til midt greb</div>
+    ${chips('dorn', ['23', '25', '28', '33', '35', '40', '45', '50', 'Andet'])}${andet('dornAndet', 'Andet D-mål (mm)', P.dorn === 'Andet')}</div>
+  <div class="card"><div class="lbl">Funktioner</div>
+    <div class="muted" style="font-size:14px;margin-top:8px">Bremse</div>${chips('bremse', ['Ja', 'Nej'])}
+    ${P.bremse === 'Ja' ? `<div class="pk-sub"><div class="muted" style="font-size:14px">Bremse virker</div>${chips('bremseRet', ['Op', 'Ned'])}</div>` : ''}
+    <div class="muted" style="font-size:14px">Delt</div>${chips('delt', ['Ja', 'Nej'])}
+    ${P.delt === 'Ja' ? `<div class="pk-sub"><div class="muted" style="font-size:14px">Delt i</div>${chips('deltAnt', ['2', '3', 'Andet'])}${P.deltAnt === 'Andet' ? `<input type="text" data-f="deltAndet" value="${esc(P.deltAndet)}" placeholder="Antal dele">` : ''}</div>` : ''}
+    <div class="muted" style="font-size:14px">Låsbar</div>${chips('laasbar', ['Ja', 'Nej'])}
+    <div class="muted" style="font-size:14px">Højre / venstre</div>${chips('side', ['Højre', 'Venstre'])}</div>
+  <div class="card"><div class="lbl">Yderligere info</div>
+    <textarea data-f="info" rows="3" placeholder="Fx låsekassetype, fabrikat" style="margin-top:8px">${esc(P.info)}</textarea>
+    <div class="lbl" style="margin-top:10px">Billeder (kommer med i PDF'en)</div>
+    <div class="pk-photos">${P.photos.map((u, i) => `<div class="pk-ph"><img src="${u}" alt=""><button data-delph="${i}" aria-label="Fjern billede">×</button></div>`).join('')}</div>
+    <label class="btn sec small" style="width:auto;display:inline-block;margin-top:8px;padding:9px 14px">Tag eller vælg billede<input type="file" id="pkFoto" accept="image/*" multiple class="hidden"></label></div>`;
+  $('#fabWrap').innerHTML = `<button class="btn fab" id="pkPdf">Lav PDF og del</button>`;
+  $('#pkPdf').onclick = () => sharePaskPdf(P);
+  $('#pkSag').onclick = () => vaelgPaskSag(P);
+  const m = $('#main');
+  m.querySelectorAll('[data-f]').forEach(el => el.oninput = () => { P[el.dataset.f] = el.value; ret(); if (el.dataset.f === 'kunde') $('#hdr h1').textContent = pkTitel(P); });
+  m.querySelectorAll('[data-m]').forEach(el => {
+    el.oninput = () => { P.m[el.dataset.m] = el.value.replace(/[^\d.,]/g, ''); ret(); pkDraw(P); pkCheck(P); };
+    el.onfocus = () => { pkActive = el.dataset.m; pkDraw(P); };
+    el.onblur = () => { pkActive = ''; pkDraw(P); };
+  });
+  m.querySelectorAll('[data-mat]').forEach(b => b.onclick = () => { const k = b.dataset.mat; P.mats[k] = Math.max(0, (P.mats[k] || 0) + +b.dataset.d); b.parentNode.querySelector('b').textContent = P.mats[k]; ret(); });
+  m.querySelectorAll('.chips[data-g] .chip').forEach(c => c.onclick = () => {
+    const g = c.parentNode.dataset.g, v = c.dataset.v;
+    if (g === 'kolver') { P.kolver = v; ['C1', 'C2', 'C3', 'C4'].slice(+v).forEach(k => delete P.m[k]); }
+    else P[g] = P[g] === v ? '' : v;
+    ret(); const y = scrollY; renderPaskEdit(); scrollTo(0, y);
+  });
+  m.querySelectorAll('[data-type]').forEach(b => b.onclick = () => { P.type = P.type === b.dataset.type ? '' : b.dataset.type; ret(); m.querySelectorAll('[data-type]').forEach(x => x.classList.toggle('on', x.dataset.type === P.type)); });
+  m.querySelectorAll('[data-delph]').forEach(b => b.onclick = () => { P.photos.splice(+b.dataset.delph, 1); ret(); const y = scrollY; renderPaskEdit(); scrollTo(0, y); });
+  $('#pkFoto').onchange = async e => {
+    for (const f of [...e.target.files]) {
+      try {
+        const u = await blobToDataURL(f), im = new Image();
+        await new Promise((res, rej) => { im.onload = res; im.onerror = rej; im.src = u; });
+        const c = document.createElement('canvas'), sc = Math.min(1, 1400 / Math.max(im.width, im.height));
+        c.width = Math.round(im.width * sc); c.height = Math.round(im.height * sc); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+        P.photos.push(c.toDataURL('image/jpeg', 0.75));
+      } catch (err) { toast('Billedet kunne ikke læses'); }
+    }
+    ret(); const y = scrollY; renderPaskEdit(); scrollTo(0, y);
+  };
+  pkDraw(P); pkCheck(P);
+}
+function pkDraw(P) {
+  const svg = $('#pkDiag'); if (!svg) return;
+  const y0 = 285, y1 = 15, A = +P.m.A || 2100, Y = v => y0 - (Math.min(+v || 0, A) / A) * (y0 - y1), def = PK_DEF[pkN(P)];
+  const col = k => pkActive === k ? '#1f5fa8' : '#9aa3b1', w = k => pkActive === k ? 2.4 : 1;
+  const dim = (k, x, v, anchorEnd) => { const yy = Y(v); return `<line x1="${x}" y1="${y0}" x2="${x}" y2="${yy}" stroke="${col(k)}" stroke-width="${w(k)}"/><line x1="${x}" y1="${yy}" x2="61" y2="${yy}" stroke="${col(k)}" stroke-dasharray="2 2" stroke-width="${w(k)}"/><text x="${anchorEnd ? x - 3 : x + 3}" y="${(y0 + yy) / 2}" font-size="10" fill="${col(k)}" text-anchor="${anchorEnd ? 'end' : 'start'}" font-weight="${pkActive === k ? 700 : 400}">${k}</text>`; };
+  let s = `<rect x="58" y="${y1}" width="6" height="${y0 - y1}" fill="#c9ced6"/><rect x="54" y="${Y(P.m.B || A * .48) - 12}" width="14" height="24" rx="2" fill="#b0b7c2"/>`;
+  [['C1', 44], ['C2', 34], ['C3', 24], ['C4', 14]].slice(0, pkN(P)).forEach(([k, x]) => {
+    const v = P.m[k] || A * def[k];
+    s += `<rect x="55" y="${Y(v) - 4}" width="12" height="8" rx="2" fill="${pkActive === k ? '#1f5fa8' : '#7d8695'}"/>` + dim(k, x, v, true);
+  });
+  s += dim('B', 86, P.m.B || A * .48, false);
+  s += `<line x1="104" y1="${y0}" x2="104" y2="${y1}" stroke="${col('A')}" stroke-width="${w('A')}"/><text x="108" y="150" font-size="10" fill="${col('A')}" font-weight="${pkActive === 'A' ? 700 : 400}">A</text><line x1="10" y1="${y0}" x2="112" y2="${y0}" stroke="#9aa3b1"/>`;
+  svg.innerHTML = s;
+}
+function pkCheck(P) {
+  const n = k => +String(P.m[k] || '').replace(',', '.') || 0, w = [];
+  if (n('A')) ['B', ...pkCK(P)].forEach(k => { if (n(k) > n('A')) w.push(k + ' er større end A'); });
+  for (let i = 1; i < pkN(P); i++) { const a = 'C' + i, b = 'C' + (i + 1); if (n(a) && n(b) && n(b) <= n(a)) w.push(b + ' bør være større end ' + a); }
+  const el = $('#pkWarn'); if (el) el.innerHTML = w.map(x => `<div class="warn" style="margin:8px 0 0">${esc(x)}</div>`).join('');
+}
+async function vaelgPaskSag(P) {
+  const bg = document.createElement('div'); bg.className = 'sheet-bg'; bg.style.zIndex = 60;
+  bg.innerHTML = `<div class="sheet"><h2>Vælg sag fra JCF Timer</h2>${searchHTML('Søg sagsnummer eller adresse')}<div id="jList"><div class="empty">Henter sager fra JCF Timer…</div></div>
+    <button class="btn sec" id="jLuk" style="margin-top:12px">Luk</button></div>`;
+  document.body.appendChild(bg);
+  bg.querySelector('#jLuk').onclick = () => bg.remove();
+  const res = HA ? await hentJcfSager() : { liste: [], fejl: 'off' };
+  const draw = q => {
+    const f = res.liste.filter(r => !q || [r.nr, r.adresse, r.bf, r.overskrift].join(' ').toLowerCase().includes(q.toLowerCase()));
+    const note = res.fejl === 'net' ? `<div class="warn">Kunne ikke hente fra JCF Timer lige nu – viser den sidst hentede liste.</div>`
+      : res.fejl === 'login' ? `<div class="warn">Log ind i Home Assistant for at se sagerne fra JCF Timer.</div>`
+      : res.fejl === 'mangler' ? `<div class="warn">JCF Timer er ikke installeret i Home Assistant.</div>`
+      : res.fejl === 'off' ? `<div class="warn">Sager fra JCF Timer kan kun hentes, når appen bruges via Home Assistant.</div>` : '';
+    bg.querySelector('#jList').innerHTML = note + (f.length ? f.map((r, i) => `<div class="card clickable" data-j="${res.liste.indexOf(r)}"><div class="title">Sag ${esc(r.nr)}${r.bf ? ` <span class="muted" style="font-weight:400">· ${esc(r.bf)}</span>` : ''}</div><div class="muted">${esc(r.adresse || r.overskrift || '')}</div></div>`).join('')
+      : `<div class="empty">${res.liste.length ? `Ingen sager matcher "${esc(q)}".` : 'Ingen åbne sager i JCF Timer.'}</div>`);
+    bg.querySelectorAll('[data-j]').forEach(el => el.onclick = () => {
+      const r = res.liste[+el.dataset.j];
+      P.sagNr = r.nr; P.kunde = [r.bf, r.adresse].filter(Boolean).join(' – ') || P.kunde;
+      P.updated = Date.now(); save(); bg.remove(); renderPaskEdit();
+    });
+  };
+  const q = bg.querySelector('#q'); q.oninput = () => draw(q.value.trim());
+  draw('');
+}
+async function sharePaskPdf(P) {
+  toast('Laver PDF …');
+  let file;
+  try {
+    const d = await paskPdfFil(P);
+    const safe = v => String(v || '').replace(/[^\wæøåÆØÅ-]+/g, '-').replace(/^-+|-+$/g, '');
+    const name = 'Paskvil-' + (safe(P.sagNr ? 'Sag-' + P.sagNr : '') || safe(P.kunde) || 'opmaaling') + (P.ordre ? '-' + safe(P.ordre) : '') + '.pdf';
+    file = new File([d.output('blob')], name, { type: 'application/pdf' });
+  } catch (e) { toast('PDF kunne ikke laves – prøv igen'); return; }
+  P.sendt = Date.now(); P.updated = Date.now(); save();
+  const title = 'Bestilling af paskvil – ' + pkTitel(P);
+  const kanDele = !!(navigator.share && navigator.canShare && navigator.canShare({ files: [file] }));
+  const del = async () => { try { await navigator.share({ files: [file], title }); return true; } catch (e) { return e && e.name === 'AbortError'; } };
+  const mobil = matchMedia('(pointer: coarse)').matches && /iPhone|iPad|Android|Mobile/i.test(navigator.userAgent);
+  if (mobil && kanDele && await del()) return;
+  const url = URL.createObjectURL(file);
+  const bg = document.createElement('div'); bg.className = 'sheet-bg';
+  bg.innerHTML = `<div class="sheet"><h2>PDF er klar</h2>
+    <p class="muted">${esc(file.name)}<br>Gem filen og vedhæft den i dit mailprogram.</p>
+    <a class="btn" href="${url}" download="${esc(file.name)}" style="text-align:center;text-decoration:none;margin:8px 0">Gem PDF</a>
+    <a class="btn sec" href="${url}" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;margin:8px 0">Åbn PDF</a>
+    ${kanDele ? '<button class="btn sec" id="pdfShare" style="margin:8px 0">Del …</button>' : ''}
+    <button class="btn sec" id="pdfClose" style="margin-top:10px">Luk</button></div>`;
+  document.body.appendChild(bg);
+  const close = () => { bg.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); };
+  bg.querySelector('#pdfClose').onclick = close;
+  const sh = bg.querySelector('#pdfShare'); if (sh) sh.onclick = async () => { if (await del()) close(); };
+}
+// Synkronisering af paskvil-opmålinger (egen mappe i Home Assistant)
+async function syncPaskvil() {
+  let r;
+  try { r = await api('paskvil'); } catch (e) { throw e; }
+  if (r.status === 404) return false;   // ældre udgave i Home Assistant
+  if (!r.ok) throw new Error('paskvil ' + r.status);
+  const remote = await r.json(), rmap = new Map(remote.map(x => [x.id, x]));
+  let changed = false;
+  for (const x of remote) {
+    const local = data.paskvil.find(p => p.id === x.id);
+    if (!local || (x.updated || 0) > (local.updated || 0)) {
+      const res = await api('paskvil/' + encodeURIComponent(x.id)); if (!res.ok) continue;
+      const P = await res.json(); P.photos = P.photos || []; P.mats = P.mats || {}; P.m = P.m || {};
+      const i = data.paskvil.findIndex(p => p.id === P.id); if (i >= 0) data.paskvil[i] = P; else data.paskvil.push(P);
+      changed = true;
+    }
+  }
+  for (const P of data.paskvil) {
+    const x = rmap.get(P.id);
+    if (!x || (P.updated || 0) > (x.updated || 0)) {
+      const res = await api('paskvil/' + encodeURIComponent(P.id), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(P) });
+      if (res.status === 409) { const j = await res.json(); const i = data.paskvil.findIndex(p => p.id === P.id); if (j.sag && i >= 0) { data.paskvil[i] = j.sag; changed = true; } }
+      else if (res.status === 403) { data.paskvil = data.paskvil.filter(p => p.id !== P.id); changed = true; }
+      else if (!res.ok) throw new Error('paskvil put ' + res.status);
+    }
+  }
+  return changed;
+}
+
+async function paskPdfFil(S){
+  const {jsPDF}=await loadJsPDF(),d=new jsPDF({unit:"mm",format:"a4"});
+  const tImg=PK_TYPES.find(x=>x[0]==S.type);const tData=tImg?await pkImg(tImg[2]):null;
+  const L=15;let y=20;
+  d.setFillColor(24,35,58);d.rect(0,0,210,12,"F");
+  d.setFont("helvetica","bold");d.setFontSize(20);d.setTextColor(24,35,58);d.text("Bestilling af paskvil",L,y+6);
+  d.setFont("helvetica","normal");d.setFontSize(13);d.text("Til terrassedør/vinduer",L,y+13);
+  d.setFontSize(9);d.setTextColor(110);d.text("Dato: "+new Date().toLocaleDateString("da-DK"),195,y+6,{align:"right"});
+  y+=24;
+  const row=(k,v)=>{d.setFontSize(10.5);d.setTextColor(110);d.text(k,L+92,y);d.setTextColor(20);d.setFont("helvetica","bold");d.text(String(v||"–"),L+135,y);d.setFont("helvetica","normal");y+=7};
+  // ---- paskvil-tegning (CAD) i Carl Ras-stil ----
+  const ox=L,dy1=y+6,dy0=y+150,A=+S.m.A||2100,sc=(dy0-dy1)/A,Y=v=>dy0-Math.min(+v||0,A)*sc;
+  const xr=ox+51,w=2.6,xR=xr+w,blk=[20,20,20],dimc=[60,60,60],blue=[31,95,191];
+  const lw=v=>d.setLineWidth(v),dc=c=>d.setDrawColor(...c);
+  const arr=(x,y,dir)=>{const l=1.8,h=0.55;d.setFillColor(...dimc);
+    if(dir=="u")d.triangle(x,y,x-h,y+l,x+h,y+l,"F");if(dir=="d")d.triangle(x,y,x-h,y-l,x+h,y-l,"F");
+    if(dir=="l")d.triangle(x,y,x+l,y-h,x+l,y+h,"F");if(dir=="r")d.triangle(x,y,x-l,y-h,x-l,y+h,"F")};
+  const lab=(k,v,x,ym)=>{d.setFont("helvetica","normal");d.setFontSize(10);d.setTextColor(40);d.text(k,x,ym);
+    if(v){d.setFont("helvetica","bold");d.setFontSize(9);d.setTextColor(...blue);d.text(String(v),x,ym+4.3)}};
+  const dimV=(x,yTop,k,v,lx)=>{lw(0.15);dc(dimc);d.line(x,yTop,x,dy0);arr(x,yTop,"u");arr(x,dy0,"d");lab(k,v,x+(lx||1.6),(yTop+dy0)/2)};
+  const defs=PK_DEF[pkN(S)];
+  const yA=Y(A),B=+S.m.B||A*.48,yB=Y(B),sx=xR+3.7;
+  // målebasis + hjælpelinjer
+  lw(0.15);dc(dimc);d.line(ox+3,dy0,ox+78,dy0);
+  d.line(xR+1.5,yA,ox+78,yA);
+  [["C4",ox+6],["C3",ox+19],["C2",ox+32],["C1",ox+43.5]].filter(([k])=>pkCK(S).includes(k)).forEach(([k,x])=>{const yc=Y(+S.m[k]||A*defs[k]);
+    lw(0.15);dc(dimc);d.line(x-1.5,yc,xr-4.2,yc);dimV(x,yc,k,S.m[k])});
+  d.line(sx+1,yB,ox+66,yB);dimV(ox+64.5,yB,"B",S.m.B);
+  dimV(ox+76.5,yA,"A",S.m.A,1.6);
+  // stang
+  d.setFillColor(255,255,255);lw(0.3);dc(blk);d.rect(xr,yA+3,w,dy0-yA-3,"FD");lw(0.5);d.line(xr,yA+3,xr,dy0);
+  // topbeslag
+  lw(0.3);d.setFillColor(235,235,235);d.rect(xr+0.2,yA,w-0.4,3.2,"FD");d.rect(xr+0.6,yA-1.1,w-1.2,1.1,"FD");
+  lw(0.15);d.rect(xr+0.7,yA+0.5,0.9,0.8,"S");d.rect(xr+0.7,yA+1.8,0.9,0.8,"S");
+  // kolve
+  pkCK(S).forEach(k=>{const yc=Y(+S.m[k]||A*defs[k]);
+    lw(0.3);dc(blk);d.setFillColor(232,232,232);d.rect(xr+0.4,yc-3.4,w+0.5,5.6,"FD");
+    d.setFillColor(255,255,255);d.rect(xr+0.4,yc+2.5,w+0.5,1.3,"FD");
+    lw(0.15);d.circle(xr+1.8,yc-2.2,0.38,"S");d.line(xr+1.5,yc-2.2,xr+2.1,yc-2.2);d.circle(xr+1.8,yc+1.2,0.38,"S");d.line(xr+1.5,yc+1.2,xr+2.1,yc+1.2);
+    lw(0.3);d.line(xr,yc+0.5,xr-1.1,yc+0.5);d.setFillColor(255,255,255);d.ellipse(xr-2.3,yc,1.45,1.0,"FD");
+    lw(0.2);d.lines([[0.9,0.7],[1.5,0.4]],xr-2.6,yc+0.6,[1,1],"S",false)});
+  // låsekasse (gear)
+  const gt=yB-10,gb=yB+7.5;
+  lw(0.3);dc(blk);d.setFillColor(242,242,242);
+  d.lines([[3.6,0],[2.6,6.2],[0.2,2.2],[-1.6,4.2],[-1.6,1.5],[0,3.4],[-3.2,0],[0,-17.5]],xR,gt,[1,1],"FD",true);
+  lw(0.15);d.setFillColor(255,255,255);d.circle(xR+0.9,gt+1,0.35,"FD");d.circle(xR+0.9,gb-1,0.35,"FD");
+  d.circle(sx,yB-4.2,0.35,"S");d.circle(sx,yB-2.4,0.55,"S");d.line(sx-0.4,yB-2.4,sx+0.4,yB-2.4);
+  d.ellipse(sx,yB,0.55,0.95,"S");d.rect(sx-0.35,yB-0.35,0.7,0.7,"S");
+  // D-mål
+  const dorn=S.dorn=="Andet"?S.dornAndet:S.dorn,yd=gb+5;
+  lw(0.15);dc(dimc);d.line(xr,gb+0.5,xr,yd+1.5);d.line(sx,yB+1.2,sx,yd+1.5);
+  d.line(xr-3,yd,sx+3,yd);arr(xr,yd,"r");arr(sx,yd,"l");lab("D",dorn,sx+2.5,yd+1.3);
+  // felter højre
+  row("Kunde:",S.kunde);row("Tlf.:",S.tlf);row("Ordre nr.:",S.ordre);
+  y+=2;row("Antal:",PK_MATS.filter(m=>S.mats[m]).map(m=>S.mats[m]+" stk. "+m).join(", "));
+  y+=3;d.setFont("helvetica","bold");d.setFontSize(11);d.setTextColor(24,35,58);d.text("Vigtige mål (mm)",L+92,y);d.setFont("helvetica","normal");y+=7;
+  row("A:",S.m.A);row("B (midt grebshøjde):",S.m.B);row("Antal kolve:",String(pkN(S)));pkCK(S).forEach(k=>row(k+":",S.m[k]));
+  d.setFontSize(8.5);d.setTextColor(110);d.text("C-mål er til midten af kolven.",L+92,y-2);y+=5;
+  const t=PK_TYPES.find(x=>x[0]==S.type);row("Kolve/rulletype:",t?t[1]:"");
+  if(t){try{d.addImage(tData,"JPEG",L+135,y-3,20,24)}catch(e){}y+=24}
+  row("Stolpebredde:",S.stolpe=="Andet"?S.stolpeAndet+" mm":(S.stolpe?S.stolpe+" mm":""));
+  row("D-mål (dorn):",S.dorn=="Andet"?S.dornAndet+" mm":(S.dorn?S.dorn+" mm":""));
+  row("Bremse:",S.bremse+(S.bremse=="Ja"&&S.bremseRet?" – "+S.bremseRet:""));
+  row("Delt:",S.delt+(S.delt=="Ja"?" – "+(S.deltAnt=="Andet"?S.deltAndet:S.deltAnt):""));
+  row("Låsbar:",S.laasbar);row("Højre/venstre:",S.side);
+  y=Math.max(y,dy0+10);
+  d.setFont("helvetica","bold");d.setFontSize(11);d.setTextColor(24,35,58);d.text("Yderligere info",L,y);d.setFont("helvetica","normal");y+=6;
+  d.setFontSize(10);d.setTextColor(20);const lines=d.splitTextToSize(S.info||"–",180);d.text(lines,L,y);y+=lines.length*5+4;
+  if(S.photos.length){d.addPage();d.setFont("helvetica","bold");d.setFontSize(13);d.text("Billeder",L,20);let px=L,py=28;S.photos.forEach(p=>{if(py>230){d.addPage();py=20}d.addImage(p,"JPEG",px,py,85,64);px+=92;if(px>150){px=L;py+=70}})}
+
+  return d;
+}
+
 /* ============ Backup ============ */
 function openBackup() {
   const bg = document.createElement('div'); bg.className = 'sheet-bg';
@@ -2987,6 +3319,7 @@ async function sync() {
         if (res.ok) { await fotoPut(id, await blobToDataURL(await res.blob())); changedLocal = true; }
       }
     }
+    if (await syncPaskvil()) { changedLocal = true; save(true); }
     syncState.last = Date.now(); try { localStorage.setItem('opm_lastSync', String(syncState.last)); } catch (e) {}
     setSync('ok');
   } catch (e) {
@@ -3001,11 +3334,12 @@ async function sync() {
 }
 function rerenderSoon() {
   // Rør ikke skærmen, mens man er i gang med at redigere
-  if (document.querySelector('.sheet-bg, .dialog-bg')) { renderPending = true; return; }
+  const ae = document.activeElement;
+  if (document.querySelector('.sheet-bg, .dialog-bg') || (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))) { renderPending = true; return; }
   if (view.name === 'sag' && !sag()) view = { name: 'home' };
   const y = window.scrollY; render(); window.scrollTo(0, y);
 }
-setInterval(() => { if (renderPending && !document.querySelector('.sheet-bg, .dialog-bg')) { renderPending = false; rerenderSoon(); } }, 1000);
+setInterval(() => { const ae = document.activeElement; if (renderPending && !document.querySelector('.sheet-bg, .dialog-bg') && !(ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))) { renderPending = false; rerenderSoon(); } }, 1000);
 function scheduleSync(ms) { if (!HA) return; clearTimeout(syncTimer); syncTimer = setTimeout(sync, ms); }
 function startSync() {
   if (!HA) return;
@@ -3047,6 +3381,7 @@ const onClaude = /claude/i.test(location.hostname);
 (async () => {
   const d = await store.get();
   if (d && Array.isArray(d.sager)) data = d;
+  if (!Array.isArray(data.paskvil)) data.paskvil = [];
   if (await migrateFotos(data.sager)) save(true);
   await handleLoginReturn();
   render();

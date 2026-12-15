@@ -2,12 +2,12 @@
   "config": {
     "step": {
       "user": {
-        "title": "Vinduesopmåling",
-        "description": "Gemmer opmålinger fra Vinduesopmåling-appen i Home Assistant. Appen findes i sidemenuen under Opmåling."
+        "title": "Værktøjskassen",
+        "description": "Gemmer opmålinger fra Værktøjskassen (Vinduesopmåling og Paskvil-opmåling) i Home Assistant. Appen findes i sidemenuen under Værktøjskassen."
       }
     },
     "abort": {
-      "single_instance_allowed": "Vinduesopmåling er allerede sat op."
+      "single_instance_allowed": "Værktøjskassen er allerede sat op."
     }
   }
 }

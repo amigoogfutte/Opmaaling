@@ -159,6 +159,9 @@
   .pk-ph { position: relative; }
   .pk-ph img { width: 76px; height: 76px; object-fit: cover; border-radius: 8px; display: block; }
   .pk-ph button { position: absolute; top: -6px; right: -6px; width: 24px; height: 24px; border-radius: 50%; border: 0; background: var(--red); color: #fff; font-size: 15px; line-height: 1; }
+  .pk-pers { display: grid; grid-template-columns: minmax(0, 1fr) 34px; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); align-items: center; }
+  .pk-pers input[type=email] { grid-column: 1 / -1; grid-row: 2; }
+  .pk-x { width: 34px; height: 34px; border-radius: 8px; border: 1px solid #cfd5dd; background: #fff; color: var(--red); font-size: 18px; }
 </style>
 </head>
 <body>
@@ -171,7 +174,7 @@
 
 <script>
 "use strict";
-const APP_VERSION = '1.2.1';
+const APP_VERSION = '1.3.0';
 /* ============ Data og lagring ============ */
 let data = { sager: [], paskvil: [] };
 let view = { name: 'tools', sagId: null };
@@ -1685,6 +1688,7 @@ function render() {
   else if (view.name === 'home') renderHome();
   else if (view.name === 'pask') renderPaskListe();
   else if (view.name === 'paskEdit') renderPaskEdit();
+  else if (view.name === 'paskLev') renderPaskLev();
   else { view = { name: 'tools' }; renderTools(); }
   window.scrollTo(0, 0);
 }
@@ -2852,7 +2856,48 @@ const PK_MEAS = [['A', 'Samlet længde'], ['B', 'Midt grebshøjde'], ['C1', 'Kol
 const PK_DEF = { 1: { C1: .88 }, 2: { C1: .15, C2: .88 }, 3: { C1: .15, C2: .62, C3: .9 }, 4: { C1: .12, C2: .31, C3: .69, C4: .93 } };
 const pkN = S => +(S && S.kolver) || 4;
 const pkCK = S => ['C1', 'C2', 'C3', 'C4'].slice(0, pkN(S));
-const livePask = () => (data.paskvil || []).filter(p => !p.deleted);
+const livePask = () => (data.paskvil || []).filter(p => !p.deleted && p.kind !== 'lev');
+// Leverandører med kontaktpersoner gemmes som én post sammen med paskvil-opmålingerne
+const PK_LEV_ID = 'pkleverandorer';
+function levRec() {
+  let r = (data.paskvil || []).find(p => p.id === PK_LEV_ID);
+  if (!r) { r = { id: PK_LEV_ID, kind: 'lev', updated: 0, lev: [] }; data.paskvil.push(r); }
+  if (!Array.isArray(r.lev)) r.lev = [];
+  return r;
+}
+const levListe = () => levRec().lev;
+const levTouch = () => { levRec().updated = Date.now(); save(); };
+function renderPaskLev() {
+  const back = view.from || { name: 'pask' };
+  $('#hdr').innerHTML = `<button id="back">‹ Tilbage</button><h1>Leverandører</h1>`;
+  $('#back').onclick = () => { view = back; render(); };
+  const L = levListe();
+  $('#main').innerHTML = `<div class="muted" style="font-size:14px;margin:0 2px 10px">Leverandører og de personer, du sender paskvil-bestillinger til. De kan vælges på opmålingen.</div>` +
+    (L.length ? L.map((l, i) => `<div class="card">
+      <div class="lbl">Leverandør</div><input type="text" data-ln="${i}" value="${esc(l.navn)}" placeholder="Fx Carl Ras" style="margin-top:6px">
+      <div class="lbl" style="margin-top:12px">Personer</div>
+      ${(l.personer || []).map((p, j) => `<div class="pk-pers"><input type="text" data-pn="${i}.${j}" value="${esc(p.navn)}" placeholder="Navn">
+        <input type="email" data-pe="${i}.${j}" value="${esc(p.email)}" placeholder="E-mail" inputmode="email" autocapitalize="off" autocorrect="off">
+        <button class="pk-x" data-pdel="${i}.${j}" aria-label="Fjern person">×</button></div>`).join('') || '<div class="muted" style="font-size:14px;margin:6px 0">Ingen personer endnu.</div>'}
+      <div class="row" style="gap:8px;margin-top:8px"><button class="btn sec small" data-padd="${i}">+ Tilføj person</button>
+        <button class="btn sec small" data-ldel="${i}" style="color:var(--red)">Slet leverandør</button></div></div>`).join('')
+      : '<div class="empty">Ingen leverandører endnu.<br>Tryk på <b>Ny leverandør</b>.</div>');
+  $('#fabWrap').innerHTML = `<button class="btn fab" id="newLev">+ Ny leverandør</button>`;
+  $('#newLev').onclick = () => { L.push({ id: uid(), navn: '', personer: [] }); levTouch(); renderPaskLev(); const el = $(`[data-ln="${L.length - 1}"]`); if (el) el.focus(); };
+  const m = $('#main'), ij = v => v.split('.').map(Number);
+  m.querySelectorAll('[data-ln]').forEach(el => el.oninput = () => { L[+el.dataset.ln].navn = el.value; levTouch(); });
+  m.querySelectorAll('[data-pn]').forEach(el => el.oninput = () => { const [i, j] = ij(el.dataset.pn); L[i].personer[j].navn = el.value; levTouch(); });
+  m.querySelectorAll('[data-pe]').forEach(el => el.oninput = () => { const [i, j] = ij(el.dataset.pe); L[i].personer[j].email = el.value.trim(); levTouch(); });
+  m.querySelectorAll('[data-padd]').forEach(b => b.onclick = () => { const i = +b.dataset.padd; (L[i].personer = L[i].personer || []).push({ id: uid(), navn: '', email: '' }); levTouch(); const y = scrollY; renderPaskLev(); scrollTo(0, y); const el = $(`[data-pn="${i}.${L[i].personer.length - 1}"]`); if (el) el.focus(); });
+  m.querySelectorAll('[data-pdel]').forEach(b => b.onclick = () => { const [i, j] = ij(b.dataset.pdel); L[i].personer.splice(j, 1); levTouch(); const y = scrollY; renderPaskLev(); scrollTo(0, y); });
+  m.querySelectorAll('[data-ldel]').forEach(b => b.onclick = async () => { const l = L[+b.dataset.ldel]; if (await dialog({ text: `Slet leverandøren ${l.navn || '(uden navn)'} og dens personer?`, ok: 'Slet', danger: true })) { L.splice(L.indexOf(l), 1); levTouch(); renderPaskLev(); } });
+}
+// Valgt leverandør og modtagere på en opmåling
+function pkModtagere(P) {
+  const l = levListe().find(x => x.id === P.levId);
+  if (!l) return { lev: null, til: [] };
+  return { lev: l, til: (l.personer || []).filter(p => (P.til || []).includes(p.id) && p.email) };
+}
 const pkImgCache = {};
 async function pkImg(k) {
   if (!pkImgCache[k]) pkImgCache[k] = blobToDataURL(await (await fetch('paskvil/' + k + '.jpg')).blob());
@@ -2875,8 +2920,9 @@ function pkFix(P) {
 const pkTitel = P => P.kunde || (P.sagNr ? 'Sag ' + P.sagNr : 'Uden kunde');
 
 function renderPaskListe() {
-  $('#hdr').innerHTML = `<button id="back">‹ Værktøjer</button><h1>Paskvil-opmåling</h1>`;
+  $('#hdr').innerHTML = `<button id="back">‹ Værktøjer</button><h1>Paskvil-opmåling</h1><button id="more">•••</button>`;
   $('#back').onclick = () => { view = { name: 'tools' }; render(); };
+  $('#more').onclick = () => menuSheet('Paskvil-opmåling', [[() => { view = { name: 'paskLev', from: { name: 'pask' } }; render(); }, 'Leverandører']]);
   const list = livePask().sort((a, b) => (b.updated || 0) - (a.updated || 0));
   $('#main').innerHTML = syncBarHTML() + (list.length > 4 ? searchHTML('Søg kunde, sag eller ordre nr.') : '') + `<div id="pkList"></div>`;
   const draw = q => {
@@ -2902,11 +2948,17 @@ function renderPaskEdit() {
   $('#hdr').innerHTML = `<button id="back">‹ Liste</button><h1>${esc(pkTitel(P))}</h1><button id="more">•••</button>`;
   $('#back').onclick = () => { view = { name: 'pask' }; render(); };
   $('#more').onclick = () => menuSheet('Paskvil-opmåling', [
+    [() => { view = { name: 'paskLev', from: { name: 'paskEdit', pId: P.id } }; render(); }, 'Leverandører'],
     [async () => { if (await dialog({ text: 'Slet denne paskvil-opmåling?', ok: 'Slet', danger: true })) { P.deleted = true; ret(); view = { name: 'pask' }; render(); toast('Slettet'); } }, 'Slet opmåling'],
   ]);
   const chips = (g, vals) => `<div class="chips" data-g="${g}">${vals.map(v => `<button class="chip${(g === 'kolver' ? String(pkN(P)) === v : P[g] === v) ? ' on' : ''}" data-v="${esc(v)}">${esc(v)}</button>`).join('')}</div>`;
   const andet = (id, lbl, show) => show ? `<div class="pk-sub"><div class="lbl" style="margin-top:6px">${lbl}</div><input type="text" inputmode="numeric" data-f="${id}" value="${esc(P[id])}"></div>` : '';
+  const levs = levListe().filter(l => l.navn), valgtLev = levs.find(l => l.id === P.levId);
   $('#main').innerHTML = `
+  <div class="card"><div class="lbl">Send til leverandør</div>
+    ${levs.length ? `<div class="chips" id="pkLevChips">${levs.map(l => `<button class="chip${l.id === P.levId ? ' on' : ''}" data-lev="${esc(l.id)}">${esc(l.navn)}</button>`).join('')}</div>
+      ${valgtLev ? ((valgtLev.personer || []).filter(p => p.navn || p.email).map(p => `<label class="check small"><input type="checkbox" data-til="${esc(p.id)}" ${(P.til || []).includes(p.id) ? 'checked' : ''}> ${esc(p.navn || p.email)}${p.email ? ` <span class="muted" style="font-size:13px">${esc(p.email)}</span>` : ''}</label>`).join('') || '<div class="muted" style="font-size:14px">Ingen personer hos leverandøren endnu.</div>') : '<div class="muted" style="font-size:13.5px">Ingen valgt – så vælger du selv modtager, når du sender.</div>'}`
+      : `<div class="muted" style="font-size:14px;margin-top:6px">Opret leverandører under ••• → Leverandører.</div>`}</div>
   <div class="card"><div class="lbl">Sag og kunde</div>
     <button class="btn sec small" id="pkSag" style="margin:8px 0">${P.sagNr ? 'Sag ' + esc(P.sagNr) + ' – skift' : 'Vælg sag fra JCF Timer'}</button>
     <div class="lbl" style="margin-top:6px">Kunde</div><input type="text" data-f="kunde" value="${esc(P.kunde)}">
@@ -2933,6 +2985,8 @@ function renderPaskEdit() {
     <div class="muted" style="font-size:14px">Delt</div>${chips('delt', ['Ja', 'Nej'])}
     ${P.delt === 'Ja' ? `<div class="pk-sub"><div class="muted" style="font-size:14px">Delt i</div>${chips('deltAnt', ['2', '3', 'Andet'])}${P.deltAnt === 'Andet' ? `<input type="text" data-f="deltAndet" value="${esc(P.deltAndet)}" placeholder="Antal dele">` : ''}</div>` : ''}
     <div class="muted" style="font-size:14px">Låsbar</div>${chips('laasbar', ['Ja', 'Nej'])}
+    ${P.laasbar === 'Ja' ? `<div class="pk-sub"><div class="muted" style="font-size:14px">Låsetype</div>${chips('laasForm', ['Rund', 'Dråbe', 'Oval'])}
+      <div class="muted" style="font-size:14px">Suppleringslås</div>${chips('suppl', ['Ja', 'Nej'])}</div>` : ''}
     <div class="muted" style="font-size:14px">Højre / venstre</div>${chips('side', ['Højre', 'Venstre'])}</div>
   <div class="card"><div class="lbl">Yderligere info</div>
     <textarea data-f="info" rows="3" placeholder="Fx låsekassetype, fabrikat" style="margin-top:8px">${esc(P.info)}</textarea>
@@ -2942,6 +2996,12 @@ function renderPaskEdit() {
   $('#fabWrap').innerHTML = `<button class="btn fab" id="pkPdf">Lav PDF og del</button>`;
   $('#pkPdf').onclick = () => sharePaskPdf(P);
   $('#pkSag').onclick = () => vaelgPaskSag(P);
+  $('#main').querySelectorAll('[data-lev]').forEach(c => c.onclick = () => {
+    if (P.levId === c.dataset.lev) { P.levId = ''; P.til = []; }
+    else { P.levId = c.dataset.lev; const l = levListe().find(x => x.id === P.levId); const ps = (l.personer || []).filter(p => p.email); P.til = ps.length === 1 ? [ps[0].id] : []; }
+    ret(); const y = scrollY; renderPaskEdit(); scrollTo(0, y);
+  });
+  $('#main').querySelectorAll('[data-til]').forEach(c => c.onchange = () => { P.til = [...$('#main').querySelectorAll('[data-til]')].filter(x => x.checked).map(x => x.dataset.til); ret(); });
   const m = $('#main');
   m.querySelectorAll('[data-f]').forEach(el => el.oninput = () => { P[el.dataset.f] = el.value; ret(); if (el.dataset.f === 'kunde') $('#hdr h1').textContent = pkTitel(P); });
   m.querySelectorAll('[data-m]').forEach(el => {
@@ -3030,10 +3090,19 @@ async function sharePaskPdf(P) {
   const kanDele = !!(navigator.share && navigator.canShare && navigator.canShare({ files: [file] }));
   const del = async () => { try { await navigator.share({ files: [file], title }); return true; } catch (e) { return e && e.name === 'AbortError'; } };
   const mobil = matchMedia('(pointer: coarse)').matches && /iPhone|iPad|Android|Mobile/i.test(navigator.userAgent);
-  if (mobil && kanDele && await del()) return;
+  const { lev, til } = pkModtagere(P), mails = til.map(p => p.email).join(', ');
+  if (!mails && mobil && kanDele && await del()) return;
   const url = URL.createObjectURL(file);
   const bg = document.createElement('div'); bg.className = 'sheet-bg';
-  bg.innerHTML = `<div class="sheet"><h2>PDF er klar</h2>
+  const emne = encodeURIComponent('Bestilling af paskvil – ' + pkTitel(P));
+  bg.innerHTML = mails ? `<div class="sheet"><h2>Send til ${esc(lev.navn)}</h2>
+    <div class="card">${til.map(p => `<div><b>${esc(p.navn || '')}</b> <span class="muted">${esc(p.email)}</span></div>`).join('')}</div>
+    <p class="muted" style="font-size:14px">${kanDele && mobil ? 'Tryk på knappen, vælg <b>Mail</b>, og hold fingeren i <b>Til</b>-feltet og vælg <b>Indsæt</b>. Mailadressen er kopieret.' : 'Mailadressen kopieres. Gem PDF\'en og vedhæft den i mailen – eller åbn en ny mail med modtageren udfyldt.'}</p>
+    ${kanDele ? '<button class="btn" id="pdfShare" style="margin:8px 0">Kopiér mailadresse og del PDF</button>' : ''}
+    <a class="btn ${kanDele ? 'sec' : ''}" href="${url}" download="${esc(file.name)}" id="pdfGem" style="text-align:center;text-decoration:none;margin:8px 0">Gem PDF</a>
+    <a class="btn sec" href="mailto:${til.map(p => encodeURIComponent(p.email)).join(',')}?subject=${emne}" style="text-align:center;text-decoration:none;margin:8px 0">Ny mail til ${esc(til.map(p => p.navn || p.email).join(', '))} (uden PDF)</a>
+    <button class="btn sec" id="pdfClose" style="margin-top:10px">Luk</button></div>`
+  : `<div class="sheet"><h2>PDF er klar</h2>
     <p class="muted">${esc(file.name)}<br>Gem filen og vedhæft den i dit mailprogram.</p>
     <a class="btn" href="${url}" download="${esc(file.name)}" style="text-align:center;text-decoration:none;margin:8px 0">Gem PDF</a>
     <a class="btn sec" href="${url}" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;margin:8px 0">Åbn PDF</a>
@@ -3042,7 +3111,9 @@ async function sharePaskPdf(P) {
   document.body.appendChild(bg);
   const close = () => { bg.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); };
   bg.querySelector('#pdfClose').onclick = close;
-  const sh = bg.querySelector('#pdfShare'); if (sh) sh.onclick = async () => { if (await del()) close(); };
+  const kopier = () => { if (mails && navigator.clipboard) navigator.clipboard.writeText(mails).catch(() => {}); };
+  const sh = bg.querySelector('#pdfShare'); if (sh) sh.onclick = async () => { kopier(); if (await del()) close(); };
+  const gm = bg.querySelector('#pdfGem'); if (gm && mails) gm.addEventListener('click', kopier);
 }
 // Synkronisering af paskvil-opmålinger (egen mappe i Home Assistant)
 async function syncPaskvil() {
@@ -3137,7 +3208,7 @@ async function paskPdfFil(S){
   row("D-mål (dorn):",S.dorn=="Andet"?S.dornAndet+" mm":(S.dorn?S.dorn+" mm":""));
   row("Bremse:",S.bremse+(S.bremse=="Ja"&&S.bremseRet?" – "+S.bremseRet:""));
   row("Delt:",S.delt+(S.delt=="Ja"?" – "+(S.deltAnt=="Andet"?S.deltAndet:S.deltAnt):""));
-  row("Låsbar:",S.laasbar);row("Højre/venstre:",S.side);
+  row("Låsbar:",S.laasbar);if(S.laasbar=="Ja"){row("Låsetype:",S.laasForm);row("Suppleringslås:",S.suppl)}row("Højre/venstre:",S.side);
   y=Math.max(y,dy0+10);
   d.setFont("helvetica","bold");d.setFontSize(11);d.setTextColor(24,35,58);d.text("Yderligere info",L,y);d.setFont("helvetica","normal");y+=6;
   d.setFontSize(10);d.setTextColor(20);const lines=d.splitTextToSize(S.info||"–",180);d.text(lines,L,y);y+=lines.length*5+4;

@@ -203,7 +203,7 @@
 
 <script>
 "use strict";
-const APP_VERSION = '1.4.0';
+const APP_VERSION = '1.4.1';
 /* ============ Data og lagring ============ */
 let data = { sager: [], paskvil: [] };
 let view = { name: 'tools', sagId: null };
@@ -2209,8 +2209,8 @@ function editPos(s, a, existing) {
     </div>
     <datalist id="rumList">${[...new Set(liveSager().flatMap(x => allPos(x).map(q => q.rum)).filter(Boolean))].map(r => `<option value="${esc(r)}">`).join('')}</datalist>
     <div class="two">
-      <div><label class="f">Bredde (midt på)</label><div class="mm"><input inputmode="decimal" id="eB" value="${esc(p.b)}" placeholder="0"><span>mm</span></div></div>
-      <div><label class="f">Højde (midt på)</label><div class="mm"><input inputmode="decimal" id="eH" value="${esc(p.h)}" placeholder="0"><span>mm</span></div></div>
+      <div><label class="f" id="eBLbl">${p.type === 'glas' ? 'Bredde' : 'Bredde (midt på)'}</label><div class="mm"><input inputmode="decimal" id="eB" value="${esc(p.b)}" placeholder="0"><span>mm</span></div></div>
+      <div><label class="f" id="eHLbl">${p.type === 'glas' ? 'Højde' : 'Højde (midt på)'}</label><div class="mm"><input inputmode="decimal" id="eH" value="${esc(p.h)}" placeholder="0"><span>mm</span></div></div>
     </div>
     <div class="two" id="eKarmWrap">
       <div><label class="f">Karm dybde</label><div class="mm"><input inputmode="decimal" id="eKd" value="${esc(p.kd || '')}" placeholder="–"><span>mm</span></div></div>
@@ -2297,6 +2297,7 @@ function editPos(s, a, existing) {
     bg.querySelector('#ePladeRow').classList.toggle('hidden', p.type === 'dor' || p.type === 'glas');
     bg.querySelector('#eTilAll').classList.toggle('hidden', p.type === 'glas'); bg.querySelector('#eVentilRow').classList.toggle('hidden', p.type === 'glas'); bg.querySelector('#eFarveWrap').classList.toggle('hidden', p.type === 'glas'); bg.querySelector('#eIndlWrap').classList.toggle('hidden', p.type !== 'glas'); bg.querySelector('#eGLagWrap').classList.toggle('hidden', p.type !== 'glas');
     bg.querySelector('#eMatWrap').classList.toggle('hidden', p.type === 'glas');
+    bg.querySelector('#eBLbl').textContent = p.type === 'glas' ? 'Bredde' : 'Bredde (midt på)'; bg.querySelector('#eHLbl').textContent = p.type === 'glas' ? 'Højde' : 'Højde (midt på)';
     bg.querySelectorAll('#eMat button').forEach(b2 => b2.classList.toggle('on', b2.dataset.v === p.mat));
     bg.querySelector('#eDorOpts').classList.toggle('hidden', p.type !== 'dor');
     const k = dKind(p), vis = (id, on) => bg.querySelector(id).classList.toggle('hidden', !on);

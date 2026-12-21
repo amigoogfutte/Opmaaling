@@ -203,7 +203,7 @@
 
 <script>
 "use strict";
-const APP_VERSION = '1.4.2';
+const APP_VERSION = '1.4.3';
 /* ============ Data og lagring ============ */
 let data = { sager: [], paskvil: [] };
 let view = { name: 'tools', sagId: null };
@@ -1178,7 +1178,9 @@ function linesEditor(p, fu) {
   return new Promise(async resolve => {
     const pm = panelMode(p), Bx = pm ? panelB(p) : p.b;
     let L = applyMM(normLines(p.lines), Bx, p.h);
+    const glas = p.type === 'glas';   // glas: kun sprosseindlæg, ingen poster
     if (pm) { [...L.v, ...L.h].forEach(l => { if (l.t === 'post') l.t = 'sprosse'; }); L.open = []; L.fast = []; }
+    if (glas) [...L.v, ...L.h].forEach(l => { if (l.t === 'post') l.t = 'sprosse'; });
     let sp = symP(p) && ![...L.v, ...L.h].some(l => l.mm && l.t === 'post'), ss = symS(p) && ![...L.v, ...L.h].some(l => l.mm && l.t === 'sprosse');
     const lenOf = k => k === 'v' ? (+Bx || 1000) : (+p.h || 1200);
     const resym = () => { if (sp) symPosts(L); if (ss) symSpr(L); };
@@ -1186,14 +1188,14 @@ function linesEditor(p, fu) {
     let img = null; if (fu) { try { img = await photoImg(fu); } catch (e) { img = null; } }
     const bg = document.createElement('div'); bg.className = 'dialog-bg'; bg.style.alignItems = 'stretch'; bg.style.padding = '0';
     bg.innerHTML = `<div style="background:#111;color:#fff;width:100%;display:flex;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(10px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom))">
-      <div style="text-align:center;font-weight:600;margin-bottom:2px">${pm ? `Tegning af én fløj – gælder alle ${panelAntal(p)} fløje` : p.type === 'dor' ? 'Tegning af døren' : 'Tegning af vinduet'}</div>
+      <div style="text-align:center;font-weight:600;margin-bottom:2px">${pm ? `Tegning af én fløj – gælder alle ${panelAntal(p)} fløje` : glas ? 'Sprosseindlæg i glasset' : p.type === 'dor' ? 'Tegning af døren' : 'Tegning af vinduet'}</div>
       <div style="text-align:center;font-size:13.5px;color:#bbb;margin-bottom:8px">
-        <span style="color:#ffcc00;font-weight:700">━ Post</span> deler i rammer &nbsp;·&nbsp; <span style="color:#4fc3ff;font-weight:700">━ Sprosse</span> sidder i glasset<br>Tryk på en streg eller et felt for at vælge det. Shift (eller hold fingeren nede) = vælg flere. Træk for at flytte.</div>
+        ${glas ? '' : '<span style="color:#ffcc00;font-weight:700">━ Post</span> deler i rammer &nbsp;·&nbsp; '}<span style="color:#4fc3ff;font-weight:700">━ Sprosse</span> sidder i glasset<br>Tryk på en streg eller et felt for at vælge det. Shift (eller hold fingeren nede) = vælg flere. Træk for at flytte.</div>
       <div id="lWrap" style="flex:none;height:min(52vh, 460px);display:flex;align-items:center;justify-content:center">
         <div id="lBox" style="position:relative;touch-action:none;user-select:none;-webkit-user-select:none"><canvas id="lCv" style="display:block"></canvas></div>
       </div>
       <div style="display:flex;gap:8px;margin-top:8px">
-        <div style="flex:1"><div style="font-size:12px;color:#bbb;margin-bottom:3px">Poster</div><div class="seg" id="lSymP"><button data-s="1">Symm.</button><button data-s="0">Asymm.</button></div></div>
+        <div style="flex:1${glas ? ';display:none' : ''}"><div style="font-size:12px;color:#bbb;margin-bottom:3px">Poster</div><div class="seg" id="lSymP"><button data-s="1">Symm.</button><button data-s="0">Asymm.</button></div></div>
         <div style="flex:1"><div style="font-size:12px;color:#bbb;margin-bottom:3px">Sprosser</div><div class="seg" id="lSymS"><button data-s="1">Symm.</button><button data-s="0">Asymm.</button></div></div>
       </div>
       <div class="btns" style="margin-top:8px"><button class="btn sec small" id="lAddVP">+ Lodret post</button><button class="btn sec small" id="lAddHP">+ Vandret post</button></div>
@@ -1460,7 +1462,7 @@ function linesEditor(p, fu) {
       const nl = { p: Math.round(best * 1000) / 1000, t, a: 0, b: 1 }; L[k].push(nl); resym();
       sel.clear(); if (L[k].includes(nl)) sel.add(nl); draw();
     };
-    if (pm) { bg.querySelector('#lAddVP').parentElement.classList.add('hidden'); bg.querySelector('#lType').classList.add('hidden'); }
+    if (pm || glas) { bg.querySelector('#lAddVP').parentElement.classList.add('hidden'); bg.querySelector('#lType').classList.add('hidden'); }
     bg.querySelector('#lAddVP').onclick = () => addLine('v', 'post');
     bg.querySelector('#lAddHP').onclick = () => addLine('h', 'post');
     bg.querySelector('#lAddVS').onclick = () => addLine('v', 'sprosse');
@@ -1547,7 +1549,7 @@ function linesEditor(p, fu) {
     bg.querySelectorAll('#lHinge button').forEach(b2 => b2.onclick = () => sideSet(o => { o.hinge = b2.dataset.h; }));
     bg.querySelector('#lBrems').onchange = e => sideSet(o => { o.brems = e.target.checked; });
     bg.querySelector('#lClear').onclick = () => { L = { v: [], h: [], fast: [], open: [], fyld: [] }; sel.clear(); selF = []; draw(); };
-    bg.querySelector('#lAuto').onclick = () => { if (img) { { const fast = L.fast, open = L.open, fyld = L.fyld, tb = L.tb; L = normLines(detectLines(img, p.crop, p.b, p.h)); L.fast = fast; L.open = open; L.fyld = fyld; if (tb) L.tb = tb; } resym(); sel.clear(); draw(); toast(`Fandt ${L.v.length + L.h.length} streger`); } };
+    bg.querySelector('#lAuto').onclick = () => { if (img) { { const fast = L.fast, open = L.open, fyld = L.fyld, tb = L.tb; L = normLines(detectLines(img, p.crop, p.b, p.h)); if (glas) [...L.v, ...L.h].forEach(l => { if (l.t === 'post') l.t = 'sprosse'; }); L.fast = fast; L.open = open; L.fyld = fyld; if (tb) L.tb = tb; } resym(); sel.clear(); draw(); toast(`Fandt ${L.v.length + L.h.length} streger`); } };
     window.addEventListener('resize', layout);
     const done = v => { window.removeEventListener('resize', layout); bg.remove(); resolve(v); };
     bg.querySelector('#lNo').onclick = () => done(null);

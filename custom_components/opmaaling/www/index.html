@@ -203,7 +203,7 @@
 
 <script>
 "use strict";
-const APP_VERSION = '1.4.1';
+const APP_VERSION = '1.4.2';
 /* ============ Data og lagring ============ */
 let data = { sager: [], paskvil: [] };
 let view = { name: 'tools', sagId: null };
@@ -2274,7 +2274,7 @@ function editPos(s, a, existing) {
     <div id="eSkWrap" style="margin-top:10px">
       <canvas class="sketch" id="eSketch"></canvas>
       <div class="seg hidden" id="eVis" style="margin-top:8px"><button data-v="tegning">Tegning</button><button data-v="foto">Foto-skitse</button></div>
-      <button class="btn sec small" id="eLines" style="margin-top:8px">Tegn poster og sprosser</button>
+      <button class="btn sec small" id="eLines" style="margin-top:8px">${p.type === 'glas' ? 'Tegn sprosseindlæg' : 'Tegn poster og sprosser'}</button>
       <div class="btns hidden" id="ePhotoBtns">
         <button class="btn sec small" id="eCrop">Markér vinduet</button>
         <button class="btn sec small" id="eToggle">Vis foto</button>
@@ -2297,6 +2297,7 @@ function editPos(s, a, existing) {
     bg.querySelector('#ePladeRow').classList.toggle('hidden', p.type === 'dor' || p.type === 'glas');
     bg.querySelector('#eTilAll').classList.toggle('hidden', p.type === 'glas'); bg.querySelector('#eVentilRow').classList.toggle('hidden', p.type === 'glas'); bg.querySelector('#eFarveWrap').classList.toggle('hidden', p.type === 'glas'); bg.querySelector('#eIndlWrap').classList.toggle('hidden', p.type !== 'glas'); bg.querySelector('#eGLagWrap').classList.toggle('hidden', p.type !== 'glas');
     bg.querySelector('#eMatWrap').classList.toggle('hidden', p.type === 'glas');
+    bg.querySelector('#eLines').textContent = p.type === 'glas' ? 'Tegn sprosseindlæg' : 'Tegn poster og sprosser';
     bg.querySelector('#eBLbl').textContent = p.type === 'glas' ? 'Bredde' : 'Bredde (midt på)'; bg.querySelector('#eHLbl').textContent = p.type === 'glas' ? 'Højde' : 'Højde (midt på)';
     bg.querySelectorAll('#eMat button').forEach(b2 => b2.classList.toggle('on', b2.dataset.v === p.mat));
     bg.querySelector('#eDorOpts').classList.toggle('hidden', p.type !== 'dor');

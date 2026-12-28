@@ -203,7 +203,7 @@
 
 <script>
 "use strict";
-const APP_VERSION = '1.4.4';
+const APP_VERSION = '1.4.5';
 /* ============ Data og lagring ============ */
 let data = { sager: [], paskvil: [] };
 let view = { name: 'tools', sagId: null };
@@ -2184,8 +2184,6 @@ function editPos(s, a, existing) {
     <div class="seg" id="eType"><button data-t="vindue">Vindue</button><button data-t="glas">Glas</button><button data-t="dor">Dør</button></div>
     <div id="eMatWrap"><label class="f">Materiale</label>
       <div class="seg" id="eMat">${Object.entries(MATERIALE).map(([k, v]) => `<button type="button" data-v="${k}">${v}</button>`).join('')}</div></div>
-    <div id="eGLagWrap" class="hidden"><label class="f">Er det 1-, 2- eller 3-lags glas?</label>
-      <div class="seg" id="eGLag"><button type="button" data-v="1">1-lags</button><button type="button" data-v="2">2-lags</button><button type="button" data-v="3">3-lags</button></div></div>
     <div id="eDorOpts" class="hidden">
       <div class="chips" id="eDKind" style="margin-top:10px">${Object.entries(DORTYPE).map(([k, n]) => `<button type="button" class="chip" data-k="${k}">${n}</button>`).join('')}</div>
       <div id="eDHingeWrap"><div class="seg" id="eDHinge"><button type="button" data-v="v">Hængsel venstre</button><button type="button" data-v="h">Hængsel højre</button></div></div>
@@ -2237,6 +2235,8 @@ function editPos(s, a, existing) {
       <div id="eRaaOther" class="${p.raaType && !RAAGLAS.includes(p.raaType) ? '' : 'hidden'}"><label class="f">Anden type</label>
       <input type="text" id="eRaaType" value="${esc(p.raaType && !RAAGLAS.includes(p.raaType) ? p.raaType : '')}" placeholder="Skriv typen"></div></div>
     <div id="eIndlWrap">
+    <div id="eGLagWrap" class="hidden"><label class="f">Er det 1-, 2- eller 3-lags glas?</label>
+      <div class="seg" id="eGLag"><button type="button" data-v="1">1-lags</button><button type="button" data-v="2">2-lags</button><button type="button" data-v="3">3-lags</button></div></div>
       <label class="f">Glastykkelser</label>
       <div class="two"><div><label class="f" id="eGUdLbl">Udvendigt glas</label><div class="mm"><input inputmode="decimal" id="eGUd" value="${esc(p.gUd || '')}" placeholder="–"><span>mm</span></div></div><div id="eGMlWrap"><label class="f" id="eGMlLbl">Mellemlægsprofil</label><div class="mm"><input inputmode="decimal" id="eGMl" value="${esc(p.gMl || '')}" placeholder="–"><span>mm</span></div></div></div>
       <div class="two"><div id="eGMidWrap"><label class="f">Midterste glas</label><div class="mm"><input inputmode="decimal" id="eGMid" value="${esc(p.gMid || '')}" placeholder="–"><span>mm</span></div></div>
